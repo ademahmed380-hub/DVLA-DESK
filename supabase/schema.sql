@@ -1,0 +1,10 @@
+-- DVLA Desk — Dome Ultra DVLA Centre
+-- Full PostgreSQL / Supabase schema reference.
+-- Apply the ordered migrations inside /supabase/migrations/ in sequence:
+--   1. supabase/migrations/0001_initial_schema.sql
+--   2. supabase/migrations/0002_rls_policies.sql
+--   3. supabase/migrations/0003_workflow_rpcs.sql
+--   4. supabase/migrations/0004_storage_dvla_attachments.sql
+--   5. supabase/migrations/0005_realtime.sql
+-- And deploy the Edge Function:
+--   - supabase/functions/admin-manage-staff/index.ts

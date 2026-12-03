@@ -1,0 +1,6 @@
+{
+  "name": "DVLA Desk",
+  "description": "Internal staff coordination and verification system pilot for Dome Ultra DVLA Centre.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
