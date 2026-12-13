@@ -70,20 +70,31 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Invalid or expired authentication session.' }, 401);
   }
 
-  // Admin service client strictly server-side inside Edge Function
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: callerStaff, error: callerStaffError } = await adminClient
+  // Verify the caller's staff profile through their own authenticated session.
+  // This uses the same RLS-protected access path the app used to load the
+  // signed-in profile, while privileged staff management stays below on the
+  // server-only admin client.
+  const { data: callerStaff, error: callerStaffError } = await callerClient
     .from('staff')
     .select('id, full_name, role, account_status')
     .eq('id', callerAuthUser.id)
     .single();
 
   if (callerStaffError || !callerStaff) {
-    return jsonResponse({ error: 'Staff profile not found for authenticated user.' }, 403);
+    return jsonResponse(
+      {
+        error: callerStaffError
+          ? `Unable to verify staff profile: ${callerStaffError.message}`
+          : 'Staff profile not found for authenticated user.',
+      },
+      403
+    );
   }
+
+  // Admin service client strictly server-side inside Edge Function
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   if (callerStaff.account_status !== 'Active' || callerStaff.role !== 'administrator') {
     return jsonResponse(

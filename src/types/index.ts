@@ -8,12 +8,15 @@ export type StaffRole =
   | 'Desk Officer';
 
 export type StaffDepartment =
-  | 'Centre Administration'
-  | 'Vehicle Registration'
-  | 'Technical Inspection'
+  | 'Roadworthiness Unit'
+  | 'Vehicle Inspection'
+  | 'Vehicle Inspection & Registration'
+  | 'Reception'
   | 'Licensing & Records'
-  | 'Compliance & Audit'
-  | 'Revenue & Accounts';
+  | 'Biometric Capture Unit'
+  | 'Physical Examination & Eye Test'
+  | 'Finance & Accounts'
+  | 'Human Resource';
 
 export type StaffPresence = 'Online' | 'Busy' | 'Away' | 'Offline';
 
@@ -229,7 +232,8 @@ export interface ActivityLogEntry {
     | 'Role Changed'
     | 'Account Status Changed'
     | 'Announcement Sent'
-    | 'Demo Sign In';
+    | 'Demo Sign In'
+    | 'Local Sign In';
   entityTable?:
     | 'staff'
     | 'departments'

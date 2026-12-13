@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  ClipboardList,
+  FileClock,
+  Info,
   Phone,
-  Plus,
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -28,7 +30,16 @@ export const DashboardPage: React.FC = () => {
   } = useApp();
 
   const navigate = useNavigate();
+  const location = useLocation();
   const [queueFilter, setQueueFilter] = useState<'pending' | 'mine' | 'drafts'>('pending');
+
+  useEffect(() => {
+    if (location.hash !== '#verification-queue') return;
+    setQueueFilter('pending');
+    requestAnimationFrame(() => {
+      document.getElementById('verification-queue')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }, [location.hash]);
 
   const visibleRequests = useMemo(
     () => filterVisibleRequests(currentUser, requests),
@@ -82,73 +93,118 @@ export const DashboardPage: React.FC = () => {
   }, [staff, currentUser]);
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
-        <div>
-          <p className="text-xs font-medium text-slate-500">
-            Dome Ultra DVLA Centre ·{' '}
-            {supabaseConfigured
-              ? 'Supabase PostgreSQL & Realtime Workspace'
-              : 'DEMO DATA (Local prototype storage)'}
+    <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#17251f] via-[#08783e] to-[#08a447] px-6 py-6 sm:px-8 sm:py-7 text-white shadow-sm">
+        <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="absolute right-24 -bottom-28 h-48 w-48 rounded-full bg-white/5" aria-hidden="true" />
+        <div className="relative z-10 max-w-4xl">
+          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-green-100">
+            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+            Verification Dashboard
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
-            Verification Operations Dashboard
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+            Verification Queue Summary
           </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">
+            Review vehicle verification requests and continue work from the workspace navigation.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium">
+              Dome Ultra DVLA Centre
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium">
+              {currentUser?.fullName}
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium">
+              {counts.pending + counts.correction} active reviews
+            </span>
+            {!supabaseConfigured && (
+              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium">
+                Local demo workspace
+              </span>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+      </section>
+
+      <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/75 px-4 py-3 text-center text-xs text-slate-600 shadow-sm">
+        <Info className="h-4 w-4 shrink-0 text-[#08783e]" aria-hidden="true" />
+        <p>
+          Use the navigation to start a request or jump to pending reviews.
+        </p>
+      </div>
+
+      <section aria-labelledby="verification-actions-heading">
+        <div className="mb-3">
+          <h2 id="verification-actions-heading" className="text-base font-semibold text-slate-900">
+            Verification Actions
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Review your centre activity or contact colleagues.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Link
+            to="/history"
+            className="group flex min-h-40 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-green-200 hover:shadow-md"
+          >
+            <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-[#08783e]">
+              <FileClock className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="text-sm font-semibold text-slate-900">Verification History</span>
+            <span className="mt-1 flex-1 text-xs leading-relaxed text-slate-500">
+              Find completed verifications and review their decision history.
+            </span>
+            <span className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#138b3d] px-3 py-2 text-xs font-semibold text-white transition group-hover:bg-[#08783e]">
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Open History
+            </span>
+          </Link>
+
           <button
             type="button"
             onClick={() => setDirectoryOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#0C2340] bg-white border border-slate-300 rounded-md hover:bg-slate-50 transition-colors whitespace-nowrap"
+            className="group flex min-h-40 flex-col rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-green-200 hover:shadow-md"
           >
-            <Users className="w-4 h-4" aria-hidden="true" />
-            <span>Staff Directory</span>
+            <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-[#08783e]">
+              <Users className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="text-sm font-semibold text-slate-900">Office Colleagues</span>
+            <span className="mt-1 flex-1 text-xs leading-relaxed text-slate-500">
+              Check staff availability and contact your centre colleagues.
+            </span>
+            <span className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#138b3d] px-3 py-2 text-xs font-semibold text-white transition group-hover:bg-[#08783e]">
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Open Directory
+            </span>
           </button>
-          <Link
-            to="/requests/new"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0C2340] rounded-md hover:bg-[#143661] transition-colors whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>New Verification Request</span>
-          </Link>
         </div>
-      </div>
+      </section>
 
-      {/* 4 Structured KPI Metrics */}
       <section aria-label="Verification Summary Metrics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-white border border-slate-200 rounded-md divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Pending Verification</p>
-            <p className="text-3xl font-bold text-slate-900 mt-1.5 font-mono tabular-nums">
-              {counts.pending}
-            </p>
-            <p className="text-xs text-amber-700 mt-1">Awaiting verifier decision</p>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-[11px] font-medium text-slate-500">Pending Verification</p>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">{counts.pending}</p>
+            <p className="text-[11px] text-amber-700">Awaiting verifier decision</p>
           </div>
-
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Approved Requests</p>
-            <p className="text-3xl font-bold text-slate-900 mt-1.5 font-mono tabular-nums">
-              {counts.approved}
-            </p>
-            <p className="text-xs text-[#006B3F] mt-1">Confirmed in verification log</p>
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-[11px] font-medium text-slate-500">Approved Requests</p>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">{counts.approved}</p>
+            <p className="text-[11px] text-[#006B3F]">Confirmed in verification log</p>
           </div>
-
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Requiring Correction</p>
-            <p className="text-3xl font-bold text-slate-900 mt-1.5 font-mono tabular-nums">
-              {counts.correction}
-            </p>
-            <p className="text-xs text-[#CE1126] mt-1">Returned to requester</p>
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-[11px] font-medium text-slate-500">Requiring Correction</p>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">{counts.correction}</p>
+            <p className="text-[11px] text-[#CE1126]">Returned to requester</p>
           </div>
-
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Centre Staff Online</p>
-            <p className="text-3xl font-bold text-slate-900 mt-1.5 font-mono tabular-nums">
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-[11px] font-medium text-slate-500">Centre Staff Online</p>
+            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
               {counts.activeOnline}
-              <span className="text-base font-normal text-slate-400">/{pilotLimit}</span>
+              <span className="text-sm font-normal text-slate-400">/{pilotLimit}</span>
             </p>
-            <p className="text-xs text-slate-600 mt-1">Dome Ultra pilot roster</p>
+            <p className="text-[11px] text-slate-600">Dome Ultra pilot roster</p>
           </div>
         </div>
       </section>
@@ -156,7 +212,7 @@ export const DashboardPage: React.FC = () => {
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Pending Verification Queue Table */}
-        <section className="xl:col-span-8 bg-white border border-slate-200 rounded-md overflow-hidden">
+        <section id="verification-queue" className="scroll-mt-20 xl:col-span-8 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
           <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-slate-900">

@@ -7,7 +7,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { DEMO_DEPARTMENTS } from '../data/demoData';
+import {
+  DEMO_DEPARTMENTS,
+} from '../data/demoData';
 import {
   SUPABASE_CONFIGURED,
   getSupabaseClient,
@@ -117,6 +119,7 @@ interface AppContextValue {
   currentUser: StaffMember | null;
   authLoading: boolean;
   workspaceLoading: boolean;
+  workspaceError: string | null;
   isOnline: boolean;
   simulatedOffline: boolean;
   toggleSimulatedOffline: () => void;
@@ -245,6 +248,7 @@ interface AppContextValue {
   activeCall: ActiveCallState;
   callHistory: CallHistoryItem[];
   screenStream: MediaStream | null;
+  remoteScreenStream: MediaStream | null;
   remoteAudioStream: MediaStream | null;
   startOutgoingCall: (colleague: StaffMember, relatedRequestRef?: string) => Promise<void>;
   simulateIncomingCall: (colleague?: StaffMember, relatedRequestRef?: string) => void;
@@ -282,7 +286,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signalingService = useMemo(() => createCallSignalingService(), []);
   const notificationRealtime = useMemo(() => createNotificationRealtimeService(), []);
 
-  // Only load local demo fixtures when Supabase is NOT configured.
+  // Only load locally saved records when Supabase is NOT configured.
   const initialDemo = useMemo(
     () => (SUPABASE_CONFIGURED ? null : loadLocalDemoState()),
     []
@@ -290,6 +294,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [authLoading, setAuthLoading] = useState<boolean>(SUPABASE_CONFIGURED);
   const [workspaceLoading, setWorkspaceLoading] = useState<boolean>(false);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
 
   const [departments, setDepartments] = useState<Department[]>(
     SUPABASE_CONFIGURED ? [] : DEMO_DEPARTMENTS
@@ -318,7 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     initialDemo?.callHistory ?? []
   );
 
-  // Persist local demo state ONLY when running in Local Prototype Demo Mode
+  // Persist locally created records only when Supabase is not configured.
   useEffect(() => {
     if (SUPABASE_CONFIGURED) return;
     saveLocalDemoState({
@@ -348,6 +353,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const hydrateFromSupabase = useCallback(async (user: StaffMember) => {
     setWorkspaceLoading(true);
+    setWorkspaceError(null);
     try {
       const hydrated = await hydrateSupabaseWorkspace(user);
       setDepartments(hydrated.departments);
@@ -360,6 +366,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       setCallHistory(hydrated.callHistory);
       setActivityLogs(hydrated.activityLogs);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unexpected backend error occurred.';
+      setWorkspaceError(`Workspace sync failed. ${message}`);
     } finally {
       setWorkspaceLoading(false);
     }
@@ -447,6 +457,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
+  const [remoteScreenStream, setRemoteScreenStream] = useState<MediaStream | null>(null);
   const [remoteAudioStream, setRemoteAudioStream] = useState<MediaStream | null>(null);
 
   const screenStreamRef = useRef<MediaStream | null>(null);
@@ -454,6 +465,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loopbackCloseRef = useRef<(() => void) | null>(null);
   const activeCallRef = useRef<ActiveCallState>(activeCall);
   activeCallRef.current = activeCall;
+  const activeCallIdRef = useRef<string | null>(null);
   const incomingOfferRef = useRef<{
     callId: string;
     fromStaffId: string;
@@ -536,23 +548,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED || !currentUser) return;
+    let refreshTimer: number | null = null;
+    const scheduleWorkspaceRefresh = () => {
+      if (refreshTimer !== null) {
+        window.clearTimeout(refreshTimer);
+      }
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        void hydrateFromSupabase(currentUser);
+      }, 200);
+    };
+
     const unsubscribe = subscribeToSupabaseWorkspaceRealtime({
       staffId: currentUser.id,
       staffLookup: staffMapRef.current,
-      onRequestsChanged: () => {
-        void hydrateFromSupabase(currentUser);
-      },
-      onStaffChanged: () => {
-        void hydrateFromSupabase(currentUser);
-      },
+      onRequestsChanged: scheduleWorkspaceRefresh,
+      onStaffChanged: scheduleWorkspaceRefresh,
       onNotificationInserted: (notif) => {
         dispatchNotifications([notif]);
       },
-      onNotificationsChanged: () => {
-        void hydrateFromSupabase(currentUser);
-      },
+      onNotificationsChanged: scheduleWorkspaceRefresh,
     });
-    return () => unsubscribe();
+    return () => {
+      if (refreshTimer !== null) {
+        window.clearTimeout(refreshTimer);
+      }
+      unsubscribe();
+    };
   }, [currentUser, hydrateFromSupabase, dispatchNotifications]);
 
   // Connect WebRTC Signaling when Supabase is configured and user is signed in
@@ -579,7 +601,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       screenStreamRef.current = null;
     }
     setScreenStream(null);
+    setRemoteScreenStream(null);
     setRemoteAudioStream(null);
+    activeCallIdRef.current = null;
 
     if (loopbackCloseRef.current) {
       loopbackCloseRef.current();
@@ -723,6 +747,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       screenStreamRef.current = null;
     }
     webrtcSessionRef.current?.detachScreenStream();
+    const peerId = activeCallRef.current.colleague?.id;
+    const callId = activeCallIdRef.current;
+    if (currentUser && peerId && callId && signalingService.status === 'ready' && webrtcSessionRef.current) {
+      void signalingService.sendSignal({
+        type: 'screen-share-state', callId, fromStaffId: currentUser.id, toStaffId: peerId, sharing: false,
+      });
+      void webrtcSessionRef.current.createRenegotiationOffer().then((sdpOffer) =>
+        signalingService.sendSignal({
+          type: 'screen-share-offer', callId, fromStaffId: currentUser.id, toStaffId: peerId, sdpOffer,
+        })
+      ).catch(() => undefined);
+    }
     setScreenStream(null);
     setActiveCall((prev) => ({
       ...prev,
@@ -730,7 +766,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       screenShareStatusMessage: prev.screenSharing ? 'Screen sharing stopped by user.' : undefined,
       screenShareError: undefined,
     }));
-  }, []);
+  }, [currentUser, signalingService]);
 
   const appendActivityLog = useCallback((entry: ActivityLogEntry) => {
     setActivityLogs((prev) => [entry, ...prev]);
@@ -752,10 +788,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return { ok: false, error: 'Enter your staff email or username.' };
       }
       if (!password.trim()) {
-        return {
-          ok: false,
-          error: 'Enter your password (any non-empty value works in demo mode).',
-        };
+        return { ok: false, error: 'Enter your password.' };
       }
       const found = staff.find(
         (m) =>
@@ -765,8 +798,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!found) {
         return {
           ok: false,
-          error:
-            'No matching pilot staff account found. Use one of the demo accounts listed below.',
+          error: staff.length === 0
+            ? 'No local staff accounts are configured. Connect Supabase and use an administrator-provisioned staff account.'
+            : 'No matching staff account found.',
         };
       }
       if (found.accountStatus === 'Suspended') {
@@ -775,7 +809,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           error: 'This account is currently suspended by Centre Administration.',
         };
       }
-
       setCurrentUserId(found.id);
       if (remember) {
         localStorage.setItem(STORAGE_USER_KEY, found.id);
@@ -788,11 +821,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         timestamp: new Date().toISOString(),
         actorId: found.id,
         actorName: found.fullName,
-        actionType: 'Demo Sign In',
+        actionType: 'Local Sign In',
         entityTable: 'staff',
         entityId: found.id,
         targetRef: found.username,
-        details: `Signed in via demo authentication (${found.role}).`,
+        details: `Signed in via local authentication (${found.role}).`,
       });
 
       return { ok: true };
@@ -1358,7 +1391,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             username: event.fromStaffName,
             email: '',
             role: 'staff',
-            department: 'Vehicle Registration',
+            department: 'Reception',
             presence: 'Online',
             accountStatus: 'Active',
             extension: '100',
@@ -1370,6 +1403,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           fromStaffId: event.fromStaffId,
           sdpOffer: event.sdpOffer,
         };
+        activeCallIdRef.current = event.callId;
 
         setCallCenterOpen(true);
         setActiveCall({
@@ -1394,6 +1428,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (notif) dispatchNotifications([notif]);
       } else if (event.type === 'call-accept' && webrtcSessionRef.current) {
         void webrtcSessionRef.current.acceptAnswer(event.sdpAnswer);
+      } else if (event.type === 'screen-share-offer' && webrtcSessionRef.current && activeCallIdRef.current === event.callId) {
+        void webrtcSessionRef.current.acceptRenegotiationOffer(event.sdpOffer).then(async (sdpAnswer) => {
+          await signalingService.sendSignal({
+            type: 'screen-share-answer',
+            callId: event.callId,
+            fromStaffId: currentUser.id,
+            toStaffId: event.fromStaffId,
+            sdpAnswer,
+          });
+        }).catch((error) => {
+          setActiveCall((prev) => ({ ...prev, screenShareError: error instanceof Error ? error.message : 'Could not receive the screen share.' }));
+        });
+      } else if (event.type === 'screen-share-answer' && webrtcSessionRef.current && activeCallIdRef.current === event.callId) {
+        void webrtcSessionRef.current.applyRenegotiationAnswer(event.sdpAnswer).catch((error) => {
+          setActiveCall((prev) => ({ ...prev, screenShareError: error instanceof Error ? error.message : 'Could not connect the screen share.' }));
+        });
+      } else if (event.type === 'screen-share-state' && activeCallIdRef.current === event.callId && !event.sharing) {
+        setRemoteScreenStream(null);
       } else if (event.type === 'webrtc-ice-candidate' && webrtcSessionRef.current) {
         void webrtcSessionRef.current.addIceCandidate(event.candidate);
       } else if (event.type === 'call-reject') {
@@ -1530,6 +1582,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       try {
         const callId = `call-${startedAtMs}`;
+        activeCallIdRef.current = callId;
         const session = new WebRTCAudioSession(micRes.stream, {
           onConnectionStateChange: (state) => {
             setActiveCall((prev) => {
@@ -1548,6 +1601,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             });
           },
           onRemoteStream: (stream) => setRemoteAudioStream(stream),
+          onRemoteVideoStream: (stream) => setRemoteScreenStream(stream),
           onIceCandidate: (candidate) => {
             if (signalingService.status === 'ready' && currentUser) {
               void signalingService.sendSignal({
@@ -1702,6 +1756,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const offerPayload = incomingOfferRef.current;
     if (offerPayload && signalingService.status === 'ready' && currentUser) {
+      activeCallIdRef.current = offerPayload.callId;
       try {
         const session = new WebRTCAudioSession(micRes.stream, {
           onConnectionStateChange: (state) => {
@@ -1721,6 +1776,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             });
           },
           onRemoteStream: (stream) => setRemoteAudioStream(stream),
+          onRemoteVideoStream: (stream) => setRemoteScreenStream(stream),
           onIceCandidate: (candidate) => {
             void signalingService.sendSignal({
               type: 'webrtc-ice-candidate',
@@ -2044,13 +2100,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     screenStreamRef.current = res.stream;
     setScreenStream(res.stream);
-    webrtcSessionRef.current?.attachScreenStream(res.stream);
+    const session = webrtcSessionRef.current;
+    const callId = activeCallIdRef.current;
+    const peerId = activeCallRef.current.colleague?.id;
+    if (!session || !callId || !peerId || !currentUser) {
+      res.stream.getTracks().forEach((track) => track.stop());
+      screenStreamRef.current = null;
+      setScreenStream(null);
+      setActiveCall((prev) => ({ ...prev, screenShareError: 'The active call connection is unavailable. End the call and reconnect before sharing.' }));
+      return;
+    }
+
+    session.attachScreenStream(res.stream);
+    try {
+      const sdpOffer = await session.createRenegotiationOffer();
+      const result = await signalingService.sendSignal({
+        type: 'screen-share-offer', callId, fromStaffId: currentUser.id, toStaffId: peerId, sdpOffer,
+      });
+      if (!result.ok) throw new Error(result.error ?? 'Could not signal the screen share to your colleague.');
+      await signalingService.sendSignal({
+        type: 'screen-share-state', callId, fromStaffId: currentUser.id, toStaffId: peerId, sharing: true,
+      });
+    } catch (error) {
+      session.detachScreenStream();
+      screenStreamRef.current = null;
+      setScreenStream(null);
+      res.stream.getTracks().forEach((track) => track.stop());
+      setActiveCall((prev) => ({ ...prev, screenSharing: false, screenShareError: error instanceof Error ? error.message : 'Could not start screen sharing.' }));
+      return;
+    }
 
     setActiveCall((prev) => ({
       ...prev,
       screenSharing: true,
       screenShareStatusMessage:
-        'Screen sharing active — transmitting display track on active WebRTC session (not recorded).',
+        'Screen sharing is connected to your colleague over the active WebRTC call. It is not recorded.',
       screenShareError: undefined,
     }));
 
@@ -2060,12 +2144,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         stopScreenShare();
       });
     }
-  }, [stopScreenShare]);
+  }, [stopScreenShare, currentUser, signalingService]);
 
   const value: AppContextValue = {
     currentUser,
     authLoading,
     workspaceLoading,
+    workspaceError,
     isOnline,
     simulatedOffline,
     toggleSimulatedOffline,
@@ -2074,7 +2159,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     repositoryMode: connectionSummary.mode,
     repositoryLabel: SUPABASE_CONFIGURED
       ? 'Supabase PostgreSQL + Auth + Storage + Realtime'
-      : 'Local Prototype Demo Store (Supabase Credentials Not Set)',
+      : 'Local Storage (Supabase Credentials Not Set)',
     backendStatusMessage: connectionSummary.statusMessage,
     login,
     loginDemo: login,
@@ -2120,6 +2205,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     activeCall,
     callHistory,
     screenStream,
+    remoteScreenStream,
     remoteAudioStream,
     startOutgoingCall,
     simulateIncomingCall,

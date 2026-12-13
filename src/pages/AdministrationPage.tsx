@@ -70,6 +70,7 @@ const LOG_ACTION_TYPES: Array<'All' | ActivityLogEntry['actionType']> = [
   'Correction Requested',
   'Verification Comment',
   'Request Resubmitted',
+  'Local Sign In',
   'Demo Sign In',
 ];
 
@@ -136,7 +137,9 @@ export const AdministrationPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<StaffRole>('Desk Officer');
-  const [department, setDepartment] = useState<StaffDepartment>('Vehicle Registration');
+  const [department, setDepartment] = useState<StaffDepartment>(
+    'Reception'
+  );
   const [extension, setExtension] = useState('115');
   const [presence, setPresence] = useState<StaffPresence>('Online');
   const [initialPassword, setInitialPassword] = useState('');
@@ -151,7 +154,9 @@ export const AdministrationPage: React.FC = () => {
   const [announcementMessage, setAnnouncementMessage] = useState('');
   const [announcementScope, setAnnouncementScope] =
     useState<AnnouncementTargetScope>('all_active');
-  const [announcementDept, setAnnouncementDept] = useState<StaffDepartment>('Vehicle Registration');
+  const [announcementDept, setAnnouncementDept] = useState<StaffDepartment>(
+    'Reception'
+  );
   const [announcementStaffId, setAnnouncementStaffId] = useState('');
   const [announcementRequestId, setAnnouncementRequestId] = useState('');
 
@@ -238,7 +243,7 @@ export const AdministrationPage: React.FC = () => {
     setUsername('');
     setEmail('');
     setRole('Desk Officer');
-    setDepartment('Vehicle Registration');
+    setDepartment('Reception');
     setExtension(String(101 + staff.length));
     setPresence(supabaseConfigured ? 'Offline' : 'Online');
     setInitialPassword('');
@@ -392,7 +397,7 @@ export const AdministrationPage: React.FC = () => {
             Dome Ultra DVLA Centre ·{' '}
             {supabaseConfigured
               ? 'Staff Management & Centre Administration (Supabase PostgreSQL)'
-              : 'Staff Management & Centre Administration (DEMO DATA)'}
+              : 'Staff Management & Centre Administration (Local Storage)'}
           </p>
           <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
             Staff Management & Administration
@@ -525,7 +530,7 @@ export const AdministrationPage: React.FC = () => {
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >
-          Demo Data & Migration
+          Local Data & Migration
         </button>
       </div>
 
@@ -1163,18 +1168,18 @@ export const AdministrationPage: React.FC = () => {
         </section>
       )}
 
-      {/* Tab 5: Demo Data Separation & Safe Migration */}
+      {/* Tab 5: Local Data Separation & Safe Migration */}
       {activeTab === 'migration' && (
         <section className="bg-white border border-slate-200 rounded-md p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                 <Database className="w-4 h-4 text-[#0C2340]" aria-hidden="true" />
-                <span>Prototype Data Separation & Opt-In Migration</span>
+                <span>Local Data Export & Opt-In Migration</span>
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Seeded sample demo records are strictly blocked from automatic upload to production
-                Supabase tables. Export or selectively migrate user-created local records below.
+                Sample records and demo accounts have been removed. Export or selectively migrate
+                user-created local records below.
               </p>
             </div>
             <button
@@ -1189,7 +1194,7 @@ export const AdministrationPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-md">
-              <p className="text-slate-500">Seeded Sample Demo Requests</p>
+              <p className="text-slate-500">Sample Requests Present</p>
               <p className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
                 {localInventory.seededDemoRequestCount}
               </p>

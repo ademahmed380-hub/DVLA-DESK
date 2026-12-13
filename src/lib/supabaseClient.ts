@@ -4,9 +4,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * Centralized Supabase Browser Client
  *
  * - Reads ONLY public Vite environment variables (`VITE_SUPABASE_URL` and
- *   `VITE_SUPABASE_ANON_KEY`). Never expose `SUPABASE_SERVICE_ROLE_KEY` here.
+ *   `VITE_SUPABASE_PUBLISHABLE_KEY`). Never expose a Supabase secret key here.
  * - Returns `null` when credentials are missing so callers honestly fall back
- *   to Local Prototype Demo Mode instead of pretending a connection exists.
+ *   to local storage mode with no seeded staff records.
  */
 
 const rawUrl =
@@ -14,9 +14,13 @@ const rawUrl =
     ? String(import.meta.env.VITE_SUPABASE_URL ?? '').trim()
     : '';
 
-const rawAnonKey =
+const rawPublishableKey =
   typeof import.meta !== 'undefined' && import.meta.env
-    ? String(import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim()
+    ? String(
+        import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+          import.meta.env.VITE_SUPABASE_ANON_KEY ??
+          ''
+      ).trim()
     : '';
 
 function isValidSupabaseUrl(url: string): boolean {
@@ -29,7 +33,7 @@ function isValidSupabaseUrl(url: string): boolean {
   }
 }
 
-export const SUPABASE_CONFIGURED = isValidSupabaseUrl(rawUrl) && rawAnonKey.length > 0;
+export const SUPABASE_CONFIGURED = isValidSupabaseUrl(rawUrl) && rawPublishableKey.length > 0;
 
 export function getSupabaseClient(): SupabaseClient | null {
   if (!SUPABASE_CONFIGURED) {
@@ -39,7 +43,7 @@ export function getSupabaseClient(): SupabaseClient | null {
 }
 
 const cachedClient: SupabaseClient | null = SUPABASE_CONFIGURED
-  ? createClient(rawUrl, rawAnonKey, {
+  ? createClient(rawUrl, rawPublishableKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -60,24 +64,24 @@ export interface SupabaseConnectionSummary {
   configured: boolean;
   mode: 'supabase' | 'demo';
   urlPresent: boolean;
-  anonKeyPresent: boolean;
+  publishableKeyPresent: boolean;
   missingVars: string[];
   statusMessage: string;
 }
 
 export function getSupabaseConnectionSummary(): SupabaseConnectionSummary {
   const urlPresent = isValidSupabaseUrl(rawUrl);
-  const anonKeyPresent = rawAnonKey.length > 0;
+  const publishableKeyPresent = rawPublishableKey.length > 0;
   const missingVars: string[] = [];
   if (!urlPresent) missingVars.push('VITE_SUPABASE_URL');
-  if (!anonKeyPresent) missingVars.push('VITE_SUPABASE_ANON_KEY');
+  if (!publishableKeyPresent) missingVars.push('VITE_SUPABASE_PUBLISHABLE_KEY');
 
-  if (urlPresent && anonKeyPresent) {
+  if (urlPresent && publishableKeyPresent) {
     return {
       configured: true,
       mode: 'supabase',
       urlPresent,
-      anonKeyPresent,
+      publishableKeyPresent,
       missingVars: [],
       statusMessage: 'Supabase Auth, PostgreSQL, Storage, and Realtime client initialized.',
     };
@@ -87,8 +91,8 @@ export function getSupabaseConnectionSummary(): SupabaseConnectionSummary {
     configured: false,
     mode: 'demo',
     urlPresent,
-    anonKeyPresent,
+      publishableKeyPresent,
     missingVars,
-    statusMessage: `Supabase credentials not configured (${missingVars.join(', ')}). Running in Local Prototype Demo Mode.`,
+    statusMessage: `Supabase credentials not configured (${missingVars.join(', ')}). Local demo sign-in is available; configure Supabase for real staff authentication.`,
   };
 }

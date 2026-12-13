@@ -7,12 +7,15 @@ import { PresenceStatusLabel } from './StatusIndicator';
 
 const DEPARTMENTS: Array<'All' | StaffDepartment> = [
   'All',
-  'Centre Administration',
-  'Vehicle Registration',
-  'Technical Inspection',
+  'Roadworthiness Unit',
+  'Vehicle Inspection',
+  'Vehicle Inspection & Registration',
+  'Reception',
   'Licensing & Records',
-  'Compliance & Audit',
-  'Revenue & Accounts',
+  'Biometric Capture Unit',
+  'Physical Examination & Eye Test',
+  'Finance & Accounts',
+  'Human Resource',
 ];
 
 const PRESENCE_FILTERS: Array<'All' | StaffPresence> = [
@@ -90,7 +93,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
               </h2>
             </div>
             <p className="text-xs text-slate-300 mt-0.5 tabular-nums">
-              {supabaseConfigured ? 'Live Staff Directory' : 'DEMO DATA'} · {staff.length} of{' '}
+              {supabaseConfigured ? 'Live Staff Directory' : 'Local Staff Directory'} · {staff.length} of{' '}
               {pilotLimit} pilot staff seats
             </p>
           </div>

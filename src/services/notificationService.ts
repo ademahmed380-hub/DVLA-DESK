@@ -449,7 +449,7 @@ export function playNotificationAlertTone(kind: NotificationKind): void {
 /**
  * Prepared Supabase Realtime Notification Channel Adapter
  *
- * When Supabase is connected (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
+ * When Supabase is connected (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
  * `@supabase/supabase-js`), this service subscribes to `postgres_changes`
  * INSERT/UPDATE events on `public.notifications` filtered strictly by
  * `recipient_id=eq.${staffId}`.
@@ -467,7 +467,8 @@ export function createNotificationRealtimeService(): NotificationRealtimeSubscri
   const configured = Boolean(
     typeof import.meta !== 'undefined' &&
       import.meta.env?.VITE_SUPABASE_URL &&
-      import.meta.env?.VITE_SUPABASE_ANON_KEY
+      (import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        import.meta.env?.VITE_SUPABASE_ANON_KEY)
   );
   return {
     status: configured ? 'subscribed' : 'not-configured',

@@ -61,6 +61,20 @@ export type SignalingEvent =
       fromStaffId: string;
       toStaffId: string;
       sharing: boolean;
+    }
+  | {
+      type: 'screen-share-offer';
+      callId: string;
+      fromStaffId: string;
+      toStaffId: string;
+      sdpOffer: RTCSessionDescriptionInit;
+    }
+  | {
+      type: 'screen-share-answer';
+      callId: string;
+      fromStaffId: string;
+      toStaffId: string;
+      sdpAnswer: RTCSessionDescriptionInit;
     };
 
 export type SignalingListener = (event: SignalingEvent) => void;
@@ -96,7 +110,7 @@ export class SupabaseRealtimeSignalingAdapter implements CallSignalingService {
         ? 'Connected to Supabase Realtime Broadcast channel "dvla-desk-calls:dome-ultra".'
         : 'Supabase Realtime ready to connect upon staff sign-in.';
     }
-    return 'Real-time signaling server not configured. Configure Supabase credentials (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY) to place live multi-device audio calls.';
+    return 'Real-time signaling server not configured. Configure Supabase credentials (VITE_SUPABASE_URL & VITE_SUPABASE_PUBLISHABLE_KEY) to place live multi-device audio calls.';
   }
 
   async connect(staffId: string): Promise<{ ok: boolean; error?: string }> {

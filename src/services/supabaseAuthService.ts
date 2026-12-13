@@ -38,7 +38,8 @@ export function mapStaffRowToMember(
     role: displayRole as StaffMember['role'],
     canonicalRole,
     jobTitle: row.job_title,
-    department: row.departments?.name ?? departmentNameFallback ?? 'Vehicle Registration',
+    department:
+      row.departments?.name ?? departmentNameFallback ?? 'Reception',
     presence: row.presence ?? 'Offline',
     accountStatus: row.account_status,
     extension: row.extension ?? '100',
@@ -69,8 +70,9 @@ export async function fetchStaffMemberByAuthId(authUserId: string): Promise<{
   if (error || !data) {
     return {
       ok: false,
-      error:
-        'Your authenticated account does not have an assigned Dome Ultra staff profile. Contact Centre Administration.',
+      error: error
+        ? `Could not load your staff profile (${error.code ?? 'Supabase error'}): ${error.message}`
+        : 'No staff profile was returned for your authenticated account. Confirm the staff record is active and linked to this Supabase user.',
     };
   }
 

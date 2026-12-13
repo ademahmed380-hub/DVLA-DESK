@@ -3,7 +3,7 @@
  *
  * Defines the database table mapping and repository interface so Supabase
  * Database + Realtime can be connected later without rewriting UI components.
- * Currently runs exclusively against the LocalDemoRepository using demonstration data.
+ * Without Supabase credentials, the local repository starts empty and stores user-created records in the browser.
  */
 
 import { SUPABASE_CONFIGURED } from '../lib/supabaseClient';
@@ -65,7 +65,7 @@ export interface DvlaDataRepository {
 
 export class LocalDemoRepository implements DvlaDataRepository {
   readonly mode = 'demo' as const;
-  readonly providerLabel = 'Local Demonstration Store (Supabase Ready)';
+  readonly providerLabel = 'Local Storage (Supabase Ready)';
 
   async listDepartments(): Promise<Department[]> {
     return DEMO_DEPARTMENTS;

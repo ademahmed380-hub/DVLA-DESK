@@ -171,6 +171,44 @@ export async function getSignedAttachmentUrl(
   return { ok: true, signedUrl: data.signedUrl };
 }
 
+export async function getSignedAttachmentUrls(
+  storagePaths: string[],
+  expiresInSeconds = 300
+): Promise<{ ok: true; signedUrls: Map<string, string> } | { ok: false; error: string }> {
+  if (storagePaths.length === 0) {
+    return { ok: true, signedUrls: new Map() };
+  }
+
+  if (!SUPABASE_CONFIGURED) {
+    return {
+      ok: false,
+      error: 'Signed Supabase Storage URLs require a live Supabase connection.',
+    };
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, error: 'Supabase client is not initialized.' };
+  }
+
+  const { data, error } = await client.storage
+    .from(DVLA_ATTACHMENTS_BUCKET)
+    .createSignedUrls([...new Set(storagePaths)], expiresInSeconds);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  const signedUrls = new Map<string, string>();
+  for (const item of data ?? []) {
+    if (item.path && item.signedUrl) {
+      signedUrls.set(item.path, item.signedUrl);
+    }
+  }
+
+  return { ok: true, signedUrls };
+}
+
 export async function uploadAttachmentsToSupabase(params: {
   requestId: string;
   revisionId?: string;

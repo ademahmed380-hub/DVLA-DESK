@@ -21,12 +21,24 @@ import type {
   VerificationRevision,
   VerificationRevisionSnapshot,
 } from '../types';
+
+const DEPARTMENT_DISPLAY_ORDER: StaffDepartment[] = [
+  'Roadworthiness Unit',
+  'Vehicle Inspection',
+  'Vehicle Inspection & Registration',
+  'Reception',
+  'Licensing & Records',
+  'Biometric Capture Unit',
+  'Physical Examination & Eye Test',
+  'Finance & Accounts',
+  'Human Resource',
+];
 import { isAdministrator } from './permissions';
 import { getDefaultNotificationPreferences } from './notificationService';
 import {
   DVLA_ATTACHMENTS_BUCKET,
   formatFileSize,
-  getSignedAttachmentUrl,
+  getSignedAttachmentUrls,
   uploadAttachmentsToSupabase,
 } from './storageService';
 import { mapStaffRowToMember, type SupabaseStaffRow } from './supabaseAuthService';
@@ -301,17 +313,39 @@ export async function hydrateSupabaseWorkspace(
       : Promise.resolve({ data: [] as DbAuditLogRow[], error: null }),
   ]);
 
-  if (deptRes.error) throw new Error(deptRes.error.message);
-  if (staffRes.error) throw new Error(staffRes.error.message);
-  if (reqRes.error) throw new Error(reqRes.error.message);
+  const queryErrors = [
+    ['departments', deptRes.error],
+    ['staff directory', staffRes.error],
+    ['verification requests', reqRes.error],
+    ['verification revisions', revRes.error],
+    ['verification actions', actionRes.error],
+    ['attachments', attachRes.error],
+    ['notifications', notifRes.error],
+    ['notification preferences', prefsRes.error],
+    ['call history', callRes.error],
+    ['audit log', auditRes.error],
+  ] as const;
+  const failedQuery = queryErrors.find(([, error]) => error);
+  if (failedQuery) {
+    const resource = failedQuery[0];
+    const error = failedQuery[1];
+    if (error) {
+      throw new Error(`Unable to load ${resource}: ${error.message}`);
+    }
+  }
 
-  const departments: Department[] = ((deptRes.data ?? []) as DbDepartmentRow[]).map((d) => ({
-    id: d.id,
-    code: d.code,
-    name: d.name,
-    officeName: d.office_name,
-    createdAt: d.created_at,
-  }));
+  const departments: Department[] = ((deptRes.data ?? []) as DbDepartmentRow[])
+    .map((d) => ({
+      id: d.id,
+      code: d.code,
+      name: d.name,
+      officeName: d.office_name,
+      createdAt: d.created_at,
+    }))
+    .sort(
+      (a, b) =>
+        DEPARTMENT_DISPLAY_ORDER.indexOf(a.name) - DEPARTMENT_DISPLAY_ORDER.indexOf(b.name)
+    );
 
   const deptById = new Map(departments.map((d) => [d.id, d.name]));
 
@@ -323,38 +357,38 @@ export async function hydrateSupabaseWorkspace(
   // Signed URLs for photo thumbnails (best effort, short-lived 5 min)
   const rawAttachments = (attachRes.data ?? []) as DbAttachmentRow[];
   const attachmentsByRequest = new Map<string, VerificationAttachment[]>();
+  const photoPaths = rawAttachments
+    .filter((attachment) => attachment.attachment_type === 'photo')
+    .map((attachment) => attachment.storage_path);
+  const signedUrlResult = await getSignedAttachmentUrls(photoPaths, 300);
+  if (!signedUrlResult.ok) {
+    console.warn(`Attachment previews unavailable: ${signedUrlResult.error}`);
+  }
 
-  await Promise.all(
-    rawAttachments.map(async (att) => {
-      const uploader = staffById.get(att.uploaded_by);
-      let previewUrl: string | undefined;
-      if (att.attachment_type === 'photo') {
-        const signedRes = await getSignedAttachmentUrl(att.storage_path, 300);
-        if (signedRes.ok) {
-          previewUrl = signedRes.signedUrl;
-        }
-      }
-      const mapped: VerificationAttachment = {
-        id: att.id,
-        requestId: att.request_id,
-        revisionId: att.revision_id ?? undefined,
-        name: att.file_name,
-        type: att.attachment_type,
-        mimeType: att.file_type,
-        sizeLabel: formatFileSize(att.size_bytes),
-        sizeBytes: att.size_bytes,
-        storageBucket: DVLA_ATTACHMENTS_BUCKET,
-        storagePath: att.storage_path,
-        previewUrl,
-        uploadedAt: att.created_at,
-        uploadedById: att.uploaded_by,
-        uploadedBy: uploader?.fullName ?? 'Staff',
-      };
-      const existing = attachmentsByRequest.get(att.request_id) ?? [];
-      existing.push(mapped);
-      attachmentsByRequest.set(att.request_id, existing);
-    })
-  );
+  for (const att of rawAttachments) {
+    const uploader = staffById.get(att.uploaded_by);
+    const mapped: VerificationAttachment = {
+      id: att.id,
+      requestId: att.request_id,
+      revisionId: att.revision_id ?? undefined,
+      name: att.file_name,
+      type: att.attachment_type,
+      mimeType: att.file_type,
+      sizeLabel: formatFileSize(att.size_bytes),
+      sizeBytes: att.size_bytes,
+      storageBucket: DVLA_ATTACHMENTS_BUCKET,
+      storagePath: att.storage_path,
+      previewUrl: signedUrlResult.ok
+        ? signedUrlResult.signedUrls.get(att.storage_path)
+        : undefined,
+      uploadedAt: att.created_at,
+      uploadedById: att.uploaded_by,
+      uploadedBy: uploader?.fullName ?? 'Staff',
+    };
+    const existing = attachmentsByRequest.get(att.request_id) ?? [];
+    existing.push(mapped);
+    attachmentsByRequest.set(att.request_id, existing);
+  }
 
   const revisionsByRequest = new Map<string, VerificationRevision[]>();
   for (const rev of (revRes.data ?? []) as DbRevisionRow[]) {
@@ -482,7 +516,7 @@ export async function hydrateSupabaseWorkspace(
       receiverName: receiver?.fullName,
       colleagueId: colleague?.id ?? (isOutgoing ? c.receiver_id : c.caller_id),
       colleagueName: colleague?.fullName ?? 'Colleague',
-      colleagueDepartment: colleague?.department ?? 'Vehicle Registration',
+      colleagueDepartment: colleague?.department ?? 'Reception',
       direction: isOutgoing ? 'Outgoing' : 'Incoming',
       outcome: c.call_status,
       durationSeconds: c.duration_seconds,
@@ -725,11 +759,27 @@ export async function invokeAdminManageStaffEdgeFunction(
   const client = getSupabaseClient();
   if (!client) return { ok: false, error: 'Supabase client is not configured.' };
 
-  const { data, error } = await client.functions.invoke('admin-manage-staff', {
+  const { data, error, response } = await client.functions.invoke('admin-manage-staff', {
     body: { action, ...payload },
   });
 
   if (error) {
+    const errorResponse = response ?? (error as { context?: unknown }).context;
+    if (
+      errorResponse &&
+      typeof (errorResponse as Response).clone === 'function' &&
+      typeof (errorResponse as Response).json === 'function'
+    ) {
+      try {
+        const body = (await (errorResponse as Response).clone().json()) as Record<string, unknown>;
+        const detail = body.error ?? body.message;
+        if (typeof detail === 'string' && detail.trim()) {
+          return { ok: false, error: detail };
+        }
+      } catch {
+        // Fall back to the Functions client error when the response isn't JSON.
+      }
+    }
     return {
       ok: false,
       error:

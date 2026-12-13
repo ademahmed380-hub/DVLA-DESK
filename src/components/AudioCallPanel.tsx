@@ -1,12 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
   History,
+  Maximize2,
   Mic,
   MicOff,
   Monitor,
   MonitorOff,
+  Minimize2,
   Phone,
   PhoneCall,
   PhoneIncoming,
@@ -116,6 +118,7 @@ export const AudioCallPanel: React.FC = () => {
     activeCall,
     callHistory,
     screenStream,
+    remoteScreenStream,
     remoteAudioStream,
     startOutgoingCall,
     simulateIncomingCall,
@@ -130,13 +133,44 @@ export const AudioCallPanel: React.FC = () => {
   } = useApp();
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteScreenPreviewRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [remoteScreenFullscreen, setRemoteScreenFullscreen] = useState(false);
 
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.srcObject = screenStream;
     }
   }, [screenStream]);
+
+  useEffect(() => {
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = remoteScreenStream;
+    }
+  }, [remoteScreenStream]);
+
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      setRemoteScreenFullscreen(document.fullscreenElement === remoteScreenPreviewRef.current);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreenState);
+  }, []);
+
+  const toggleRemoteScreenFullscreen = async () => {
+    const preview = remoteScreenPreviewRef.current;
+    if (!preview) return;
+    try {
+      if (document.fullscreenElement === preview) {
+        await document.exitFullscreen();
+      } else {
+        await preview.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen may be blocked by browser policy; the inline preview remains available.
+    }
+  };
 
   useEffect(() => {
     if (audioRef.current) {
@@ -518,6 +552,34 @@ export const AudioCallPanel: React.FC = () => {
                     muted
                     playsInline
                     className="w-full max-h-64 bg-slate-900 rounded border border-slate-300 object-contain"
+                  />
+                </div>
+              )}
+
+              {remoteScreenStream && (
+                <div
+                  ref={remoteScreenPreviewRef}
+                  className={`space-y-2 pt-3 border-t border-slate-200 ${remoteScreenFullscreen ? 'h-screen w-screen border-0 bg-slate-950 p-4 flex flex-col' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-xs font-semibold ${remoteScreenFullscreen ? 'text-white' : 'text-[#006B3F]'}`}>
+                      Screen shared by {activeCall.colleague?.fullName ?? 'your colleague'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void toggleRemoteScreenFullscreen()}
+                      className="inline-flex items-center gap-2 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      aria-label={remoteScreenFullscreen ? 'Exit full screen' : 'View shared screen in full screen'}
+                    >
+                      {remoteScreenFullscreen ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+                      <span>{remoteScreenFullscreen ? 'Exit Full Screen' : 'View Full Screen'}</span>
+                    </button>
+                  </div>
+                  <video
+                    ref={remoteVideoRef}
+                    autoPlay
+                    playsInline
+                    className={`w-full bg-slate-900 rounded border border-slate-300 object-contain ${remoteScreenFullscreen ? 'flex-1 min-h-0 max-h-none' : 'max-h-96'}`}
                   />
                 </div>
               )}

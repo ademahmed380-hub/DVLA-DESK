@@ -97,7 +97,7 @@ export const VerificationHistoryPage: React.FC = () => {
             {isAdministrator(currentUser)
               ? 'All Centre Verification Records'
               : 'Requests Submitted By or Assigned to You'}{' '}
-            ({supabaseConfigured ? 'Supabase PostgreSQL' : 'DEMO DATA · Local prototype storage'})
+            ({supabaseConfigured ? 'Supabase PostgreSQL' : 'Local storage'})
           </p>
           <h1 className="text-2xl font-bold text-slate-900 mt-0.5">
             Verification History

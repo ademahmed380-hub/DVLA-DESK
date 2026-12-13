@@ -146,6 +146,7 @@ export async function acquireScreenShareStream(): Promise<
 export interface WebRTCSessionCallbacks {
   onConnectionStateChange?: (state: RTCPeerConnectionState) => void;
   onRemoteStream?: (stream: MediaStream) => void;
+  onRemoteVideoStream?: (stream: MediaStream | null) => void;
   onIceCandidate?: (candidate: RTCIceCandidateInit) => void;
   onNetworkInterruption?: (message: string) => void;
   onConnectionFailure?: (message: string) => void;
@@ -177,8 +178,11 @@ export class WebRTCAudioSession {
     }
 
     this.pc.ontrack = (event) => {
-      const [remoteStream] = event.streams;
-      if (remoteStream) {
+      const remoteStream = event.streams[0] ?? new MediaStream([event.track]);
+      if (event.track.kind === 'video') {
+        this.callbacks.onRemoteVideoStream?.(remoteStream);
+        event.track.addEventListener('ended', () => this.callbacks.onRemoteVideoStream?.(null), { once: true });
+      } else {
         this.callbacks.onRemoteStream?.(remoteStream);
       }
     };
@@ -241,6 +245,27 @@ export class WebRTCAudioSession {
   async applyAnswer(answer: RTCSessionDescriptionInit): Promise<void> {
     await this.pc.setRemoteDescription(new RTCSessionDescription(answer));
     await this.flushPendingIceCandidates();
+  }
+
+  async createRenegotiationOffer(): Promise<RTCSessionDescriptionInit> {
+    if (this.pc.signalingState !== 'stable') {
+      throw new Error('The call is still negotiating. Wait a moment and try sharing again.');
+    }
+    const offer = await this.pc.createOffer();
+    await this.pc.setLocalDescription(offer);
+    return offer;
+  }
+
+  async acceptRenegotiationOffer(offer: RTCSessionDescriptionInit): Promise<RTCSessionDescriptionInit> {
+    await this.pc.setRemoteDescription(new RTCSessionDescription(offer));
+    await this.flushPendingIceCandidates();
+    const answer = await this.pc.createAnswer();
+    await this.pc.setLocalDescription(answer);
+    return answer;
+  }
+
+  async applyRenegotiationAnswer(answer: RTCSessionDescriptionInit): Promise<void> {
+    await this.applyAnswer(answer);
   }
 
   async acceptAnswer(answer: RTCSessionDescriptionInit): Promise<void> {

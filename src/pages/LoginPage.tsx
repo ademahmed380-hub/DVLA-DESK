@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -8,7 +8,6 @@ import {
   Info,
   Lock,
   ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Logo } from '../components/Logo';
@@ -17,14 +16,13 @@ export const LoginPage: React.FC = () => {
   const {
     login,
     requestPasswordReset,
-    staff,
     supabaseConfigured,
     backendStatusMessage,
   } = useApp();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState(supabaseConfigured ? '' : 'a.mensah');
-  const [password, setPassword] = useState(supabaseConfigured ? '' : 'pilot-demo');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -35,10 +33,6 @@ export const LoginPage: React.FC = () => {
     type: 'ok' | 'err';
     text: string;
   } | null>(null);
-
-  const quickAccounts = staff.filter((s) =>
-    ['staff-01', 'staff-02', 'staff-04', 'staff-03'].includes(s.id)
-  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,12 +48,6 @@ export const LoginPage: React.FC = () => {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleQuickFill = (username: string) => {
-    setIdentifier(username);
-    setPassword('pilot-demo');
-    setError(null);
   };
 
   const handlePasswordResetSubmit = async (e: React.FormEvent) => {
@@ -88,12 +76,12 @@ export const LoginPage: React.FC = () => {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
           {/* Left Institutional Briefing Panel */}
-          <div className="lg:col-span-5 bg-[#0C2340] text-white p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div className="lg:col-span-5 bg-gradient-to-br from-[#064b2c] to-[#08783e] text-white p-6 sm:p-8 flex flex-col justify-between gap-8">
             <div className="space-y-6">
               <Logo lightText />
               <div>
                 <p className="text-xs font-medium text-[#FCD116] tracking-wide">
-                  Dome Ultra DVLA Centre · Pilot Deployment
+                  Dome Ultra DVLA Centre Â· Pilot Deployment
                 </p>
                 <h1 className="text-2xl font-bold mt-2 leading-tight text-white">
                   Internal Staff Coordination & Verification Desk
@@ -119,7 +107,7 @@ export const LoginPage: React.FC = () => {
                   <p className="font-semibold text-white">
                     {supabaseConfigured
                       ? 'Supabase Authentication Connected'
-                      : 'Local Prototype Demo Mode'}
+                      : 'Local Storage Mode'}
                   </p>
                   <p className="text-slate-300 mt-0.5 leading-relaxed">
                     {supabaseConfigured
@@ -142,7 +130,7 @@ export const LoginPage: React.FC = () => {
               <p className="text-xs text-slate-600 mt-1">
                 {supabaseConfigured
                   ? 'Enter your authorized Dome Ultra staff email and password.'
-                  : 'DEMO AUTHENTICATION · Enter a pilot staff username or email below.'}
+                  : 'Supabase is not configured. Add the Project URL and Publishable key to .env.local, then restart the app.'}
               </p>
             </div>
 
@@ -173,9 +161,9 @@ export const LoginPage: React.FC = () => {
                   placeholder={
                     supabaseConfigured
                       ? 'e.g. officer@dome-ultra.internal'
-                      : 'e.g. a.mensah or a.mensah@dome-pilot.dvladesk.demo'
+                      : 'Staff email address or username'
                   }
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0C2340] focus:border-[#0C2340]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#08783e] focus:border-[#08783e]"
                 />
               </div>
 
@@ -193,7 +181,7 @@ export const LoginPage: React.FC = () => {
                       setForgotOpen((prev) => !prev);
                       setResetFeedback(null);
                     }}
-                    className="text-xs font-medium text-[#0C2340] hover:underline"
+                    className="text-xs font-medium text-[#08783e] hover:underline"
                   >
                     Forgot password?
                   </button>
@@ -205,8 +193,8 @@ export const LoginPage: React.FC = () => {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={supabaseConfigured ? 'Enter your password' : 'Enter demo password'}
-                    className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0C2340] focus:border-[#0C2340]"
+                    placeholder="Enter your password"
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#08783e] focus:border-[#08783e]"
                   />
                   <button
                     type="button"
@@ -226,7 +214,7 @@ export const LoginPage: React.FC = () => {
               {forgotOpen && (
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-700 space-y-2">
                   <p className="font-semibold text-slate-900">
-                    {supabaseConfigured ? 'Staff Password Recovery' : 'Password Recovery (Demo Notice)'}
+                    {supabaseConfigured ? 'Staff Password Recovery' : 'Password Recovery'}
                   </p>
                   {supabaseConfigured ? (
                     <div className="space-y-2">
@@ -245,7 +233,7 @@ export const LoginPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => void handlePasswordResetSubmit(e)}
-                          className="px-3 py-1.5 text-xs font-semibold bg-[#0C2340] text-white rounded hover:bg-[#143661]"
+                          className="px-3 py-1.5 text-xs font-semibold bg-[#08783e] text-white rounded hover:bg-[#064b2c]"
                         >
                           Send Reset Link
                         </button>
@@ -267,9 +255,8 @@ export const LoginPage: React.FC = () => {
                     </div>
                   ) : (
                     <p>
-                      In the Dome Ultra pilot environment, password resets are handled by the
-                      Centre Administrator. For this local demonstration mode, enter any non-empty
-                      password with a valid demo staff username.
+                      Password recovery requires a configured Supabase Auth backend. Contact your
+                      Centre Administrator for account support.
                     </p>
                   )}
                 </div>
@@ -282,7 +269,7 @@ export const LoginPage: React.FC = () => {
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300 text-[#0C2340] focus:ring-[#0C2340]"
+                      className="w-4 h-4 rounded border-slate-300 text-[#08783e] focus:ring-[#08783e]"
                     />
                     <span>Remember me on this workstation</span>
                   </label>
@@ -292,7 +279,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 bg-[#0C2340] text-white text-sm font-semibold rounded-md hover:bg-[#143661] disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-[#08783e] text-white text-sm font-semibold rounded-md hover:bg-[#064b2c] disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
               >
                 <Lock className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -300,45 +287,16 @@ export const LoginPage: React.FC = () => {
                     ? 'Signing In...'
                     : supabaseConfigured
                       ? 'Sign In to DVLA Desk'
-                      : 'Sign In to DVLA Desk (Demo)'}
+                      : 'Sign In to DVLA Desk'}
                 </span>
               </button>
             </form>
-
-            {/* Quick Demo Account Selector ONLY rendered in Local Prototype Demo Mode */}
-            {!supabaseConfigured && (
-              <div className="mt-7 pt-5 border-t border-slate-200">
-                <p className="text-xs font-semibold text-slate-700 mb-2.5 flex items-center gap-1.5">
-                  <UserCheck className="w-3.5 h-3.5 text-[#0C2340]" aria-hidden="true" />
-                  <span>Quick-Fill Demonstration Accounts (DEMO DATA)</span>
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {quickAccounts.map((acc) => (
-                    <button
-                      key={acc.id}
-                      type="button"
-                      onClick={() => handleQuickFill(acc.username)}
-                      className={`text-left px-3 py-2 rounded-md border text-xs transition-colors ${
-                        identifier.toLowerCase() === acc.username
-                          ? 'border-[#0C2340] bg-slate-50'
-                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      <p className="font-semibold text-slate-900 truncate">{acc.fullName}</p>
-                      <p className="text-slate-600 truncate">
-                        {acc.role} · <span className="font-mono">{acc.username}</span>
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>
 
       <footer className="py-4 px-6 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        DVLA Desk · Dome Ultra DVLA Centre Pilot · Internal Staff Coordination Workspace
+        DVLA Desk Â· Dome Ultra DVLA Centre Pilot Â· Internal Staff Coordination Workspace
       </footer>
     </div>
   );

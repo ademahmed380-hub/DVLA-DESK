@@ -29,7 +29,7 @@ export function resolveDepartmentId(
   return (
     departments.find((d) => d.name === departmentName)?.id ??
     departments[0]?.id ??
-    'dept-reg'
+    'dept-regc'
   );
 }
 

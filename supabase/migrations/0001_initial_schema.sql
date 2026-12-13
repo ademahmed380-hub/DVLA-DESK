@@ -14,15 +14,18 @@ create table if not exists public.departments (
   created_at timestamptz not null default now()
 );
 
--- Seed standard Dome Ultra operational departments (structural metadata only, no demo PII)
+-- Seed the Dome Ultra DVLA Centre's operational departments (structural metadata only)
 insert into public.departments (code, name, description, office_name)
 values
-  ('CAD', 'Centre Administration', 'Office management, audit compliance, and seat administration', 'Dome Ultra DVLA Centre'),
-  ('VREG', 'Vehicle Registration', 'First-time vehicle registration and customs clearance verification', 'Dome Ultra DVLA Centre'),
-  ('TECH', 'Technical Inspection', 'Bay inspection, roadworthy checks, and chassis/engine confirmation', 'Dome Ultra DVLA Centre'),
-  ('LICR', 'Licensing & Records', 'Ownership transfers, driver records, and archival verification', 'Dome Ultra DVLA Centre'),
-  ('COMP', 'Compliance & Audit', 'Internal verification QA and exception review', 'Dome Ultra DVLA Centre'),
-  ('REVA', 'Revenue & Accounts', 'Receipt reconciliation and transaction reference validation', 'Dome Ultra DVLA Centre')
+  ('ROAD', 'Roadworthiness Unit', 'Roadworthiness inspection and certification', 'Dome Ultra DVLA Centre'),
+  ('INSP', 'Vehicle Inspection', 'Vehicle inspection and technical checks', 'Dome Ultra DVLA Centre'),
+  ('VIREG', 'Vehicle Inspection & Registration', 'Vehicle inspection and registration services', 'Dome Ultra DVLA Centre'),
+  ('RECP', 'Reception', 'Registration reception and customer service', 'Dome Ultra DVLA Centre'),
+  ('LICR', 'Licensing & Records', 'Licensing services and records management', 'Dome Ultra DVLA Centre'),
+  ('BIO', 'Biometric Capture Unit', 'Biometric enrolment and capture', 'Dome Ultra DVLA Centre'),
+  ('PEXT', 'Physical Examination & Eye Test', 'Physical examination and eye testing', 'Dome Ultra DVLA Centre'),
+  ('FIN', 'Finance & Accounts', 'Finance, payments, and accounts', 'Dome Ultra DVLA Centre'),
+  ('HR', 'Human Resource', 'Human resource and staff administration', 'Dome Ultra DVLA Centre')
 on conflict (name) do nothing;
 
 -- 2. staff (linked 1:1 to Supabase Auth user)

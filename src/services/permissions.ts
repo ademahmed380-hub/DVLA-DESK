@@ -27,7 +27,7 @@ export const PERMISSION_ARCHITECTURE_BOUNDARY = {
     'UI visibility and form validation guards in permissions.ts & service-layer helpers.',
   serverScope: SUPABASE_CONFIGURED
     ? 'Active PostgreSQL RLS policies, SECURITY DEFINER workflow RPCs, private Storage RLS, and admin-manage-staff Edge Function.'
-    : 'Supabase RLS migrations and Edge Function prepared in /supabase/migrations/ & /supabase/functions/ (awaiting VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY).',
+    : 'Supabase RLS migrations and Edge Function prepared in /supabase/migrations/ & /supabase/functions/ (awaiting VITE_SUPABASE_URL & VITE_SUPABASE_PUBLISHABLE_KEY).',
   plannedServerPolicies: [
     'staff: SELECT for active authenticated staff; self-update restricted to presence/profile_image via privilege-escalation trigger; admin writes via Edge Function.',
     'verification_requests: SELECT all for administrator; SELECT scoped to requester_id or assigned_verifier_id for staff/verifier; mutations via atomic RPCs.',

@@ -1,13 +1,17 @@
 import {
   DEMO_STAFF_MEMBERS,
-  DEMO_VERIFICATION_REQUESTS,
+  LEGACY_DEMO_STAFF_IDS,
+  LEGACY_DEMO_REQUEST_IDS,
 } from '../data/demoData';
 import type { StaffMember, VerificationRequest } from '../types';
 import { loadLocalDemoState } from './localPersistence';
 import { submitVerificationRequestInSupabase } from './supabaseBackendService';
 
-const SEEDED_DEMO_STAFF_IDS = new Set(DEMO_STAFF_MEMBERS.map((s) => s.id));
-const SEEDED_DEMO_REQUEST_IDS = new Set(DEMO_VERIFICATION_REQUESTS.map((r) => r.id));
+const SEEDED_DEMO_STAFF_IDS = new Set([
+  ...LEGACY_DEMO_STAFF_IDS,
+  ...DEMO_STAFF_MEMBERS.map((staff) => staff.id),
+]);
+const SEEDED_DEMO_REQUEST_IDS = LEGACY_DEMO_REQUEST_IDS;
 
 export interface LocalPrototypeInventory {
   hasPersistedStorage: boolean;

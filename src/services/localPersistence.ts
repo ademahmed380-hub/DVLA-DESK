@@ -1,9 +1,10 @@
 import {
-  DEMO_ACTIVITY_LOGS,
-  DEMO_CALL_HISTORY,
-  DEMO_NOTIFICATIONS,
+  LEGACY_DEMO_ACTIVITY_IDS,
+  LEGACY_DEMO_CALL_IDS,
+  LEGACY_DEMO_NOTIFICATION_IDS,
+  LEGACY_DEMO_STAFF_IDS,
+  LEGACY_DEMO_REQUEST_IDS,
   DEMO_STAFF_MEMBERS,
-  DEMO_VERIFICATION_REQUESTS,
 } from '../data/demoData';
 import type {
   ActivityLogEntry,
@@ -32,11 +33,11 @@ export function getDefaultDemoState(): PersistedDemoState {
     version: 1,
     updatedAt: new Date().toISOString(),
     staff: DEMO_STAFF_MEMBERS,
-    requests: DEMO_VERIFICATION_REQUESTS,
-    notifications: DEMO_NOTIFICATIONS,
+    requests: [],
+    notifications: [],
     notificationPreferencesByStaff: {},
-    activityLogs: DEMO_ACTIVITY_LOGS,
-    callHistory: DEMO_CALL_HISTORY,
+    activityLogs: [],
+    callHistory: [],
   };
 }
 
@@ -58,19 +59,32 @@ export function loadLocalDemoState(): PersistedDemoState {
     ) {
       return getDefaultDemoState();
     }
+    const staff = parsed.staff.filter((member) => !LEGACY_DEMO_STAFF_IDS.has(member.id));
+    if (LEGACY_DEMO_STAFF_IDS.has(window.localStorage.getItem('dvla_desk_demo_user_id') ?? '')) {
+      window.localStorage.removeItem('dvla_desk_demo_user_id');
+    }
+
+    const savedPreferences =
+      parsed.notificationPreferencesByStaff &&
+      typeof parsed.notificationPreferencesByStaff === 'object'
+        ? parsed.notificationPreferencesByStaff
+        : {};
+
     return {
       version: 1,
       updatedAt: parsed.updatedAt ?? new Date().toISOString(),
-      staff: parsed.staff,
-      requests: parsed.requests,
-      notifications: parsed.notifications,
-      notificationPreferencesByStaff:
-        parsed.notificationPreferencesByStaff &&
-        typeof parsed.notificationPreferencesByStaff === 'object'
-          ? parsed.notificationPreferencesByStaff
-          : {},
-      activityLogs: parsed.activityLogs,
-      callHistory: parsed.callHistory,
+      staff,
+      requests: parsed.requests.filter((request) => !LEGACY_DEMO_REQUEST_IDS.has(request.id)),
+      notifications: parsed.notifications.filter(
+        (notification) => !LEGACY_DEMO_NOTIFICATION_IDS.has(notification.id)
+      ),
+      notificationPreferencesByStaff: Object.fromEntries(
+        Object.entries(savedPreferences).filter(
+          ([staffId]) => !LEGACY_DEMO_STAFF_IDS.has(staffId)
+        )
+      ),
+      activityLogs: parsed.activityLogs.filter((entry) => !LEGACY_DEMO_ACTIVITY_IDS.has(entry.id)),
+      callHistory: parsed.callHistory.filter((call) => !LEGACY_DEMO_CALL_IDS.has(call.id)),
     };
   } catch {
     return getDefaultDemoState();
