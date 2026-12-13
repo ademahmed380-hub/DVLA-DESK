@@ -93,6 +93,7 @@ import {
   markUserNotificationRead,
   playNotificationAlertTone,
   requestBrowserNotificationPermission,
+  startIncomingCallRingtone,
   shouldTriggerNotificationAlert,
   updateNotificationPreferencesForUser,
   type CreateAnnouncementInput,
@@ -490,6 +491,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [notificationPreferencesByStaff, currentUser]
   );
 
+  useEffect(() => {
+    const shouldRing =
+      activeCall.status === 'ringing' &&
+      activeCall.direction === 'Incoming' &&
+      notificationPreferences.incomingCallAlertsEnabled &&
+      notificationPreferences.soundAlertsEnabled;
+    if (!shouldRing) return;
+    return startIncomingCallRingtone();
+  }, [
+    activeCall.status,
+    activeCall.direction,
+    notificationPreferences.incomingCallAlertsEnabled,
+    notificationPreferences.soundAlertsEnabled,
+  ]);
+
   const toastTimerRef = useRef<number | null>(null);
 
   const dismissToastNotification = useCallback(() => {
@@ -503,7 +519,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const triggerAlertForNotification = useCallback(
     (mine: NotificationItem) => {
       const decision = shouldTriggerNotificationAlert(mine, notificationPreferences);
-      if (decision.playSound) {
+      if (decision.playSound && mine.kind !== 'incoming_call') {
         playNotificationAlertTone(mine.kind);
       }
       if (decision.showBrowserAlert) {

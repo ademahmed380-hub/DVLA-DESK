@@ -410,12 +410,74 @@ export function dispatchBrowserNotificationIfPermitted(
   const decision = shouldTriggerNotificationAlert(notification, prefs);
   if (!decision.showBrowserAlert) return;
   try {
-    new window.Notification(notification.title, {
+    const browserNotification = new window.Notification(notification.title, {
       body: notification.message,
       tag: notification.id,
+      requireInteraction: notification.kind === 'incoming_call',
     });
+    if (notification.kind === 'incoming_call') {
+      browserNotification.onclick = () => {
+        window.focus();
+        browserNotification.close();
+      };
+    }
   } catch {
     // Ignore browser contexts where Notification constructor is blocked
+  }
+}
+
+/** Repeats a soft two-note ringtone until the active call state changes. */
+export function startIncomingCallRingtone(): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return () => undefined;
+
+  try {
+    const ctx = new AudioCtx();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = 'sine';
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start();
+
+    const ringBurst = () => {
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.setValueAtTime(0.045, now + 0.03);
+      gain.gain.setValueAtTime(0.001, now + 0.25);
+      gain.gain.setValueAtTime(0.045, now + 0.34);
+      gain.gain.setValueAtTime(0.001, now + 0.62);
+      oscillator.frequency.setValueAtTime(659.25, now);
+      oscillator.frequency.setValueAtTime(783.99, now + 0.34);
+    };
+
+    void ctx.resume().catch(() => undefined);
+    ringBurst();
+    const interval = window.setInterval(ringBurst, 1900);
+    let stopped = false;
+
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      window.clearInterval(interval);
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, 0.04);
+      try {
+        oscillator.stop(now + 0.2);
+      } catch {
+        // Ignore an oscillator that is already stopping.
+      }
+      window.setTimeout(() => void ctx.close().catch(() => undefined), 250);
+    };
+  } catch {
+    // Browser autoplay or audio device policies may prevent a ringtone.
+    return () => undefined;
   }
 }
 

@@ -9,6 +9,8 @@ import {
   LogOut,
   Menu,
   Phone,
+  PhoneIncoming,
+  PhoneOff,
   Plus,
   RotateCcw,
   Shield,
@@ -44,6 +46,8 @@ export const Layout: React.FC = () => {
     setDirectoryOpen,
     setCallCenterOpen,
     activeCall,
+    acceptIncomingCall,
+    rejectIncomingCall,
     resetDemoData,
     updateOwnPresence,
   } = useApp();
@@ -611,6 +615,45 @@ export const Layout: React.FC = () => {
       {/* Drawers & Modals */}
       <StaffDirectoryDrawer />
       <AudioCallPanel />
+      {activeCall.status === 'ringing' &&
+        activeCall.direction === 'Incoming' &&
+        activeCall.colleague && (
+          <div
+            className="fixed right-4 top-16 z-[60] w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl"
+            role="alert"
+            aria-live="assertive"
+          >
+            <div className="flex items-center gap-3 border-l-4 border-[#FCD116] px-4 py-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0C2340] text-white">
+                <PhoneIncoming className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-[#0C2340]">Incoming voice call</p>
+                <p className="truncate text-xs text-slate-600">
+                  From {activeCall.colleague.fullName}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-4 py-2">
+              <button
+                type="button"
+                onClick={rejectIncomingCall}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <PhoneOff className="h-3.5 w-3.5" aria-hidden="true" />
+                Decline
+              </button>
+              <button
+                type="button"
+                onClick={() => void acceptIncomingCall()}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#0C2340] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#143661]"
+              >
+                <PhoneIncoming className="h-3.5 w-3.5" aria-hidden="true" />
+                Answer
+              </button>
+            </div>
+          </div>
+        )}
     </div>
   );
 };
