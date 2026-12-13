@@ -19,9 +19,33 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import type { CallLifecycleStatus, MicrophoneStatus } from '../types';
+import type { CallLifecycleStatus, MicrophoneStatus, StaffMember } from '../types';
 import { StaffAvatar } from './StaffAvatar';
 import { formatDateOnly, formatDuration, formatTimeOnly } from './StatusIndicator';
+
+const ScreenShareParticipantTile: React.FC<{ colleague: StaffMember }> = ({ colleague }) => (
+  <div
+    className="absolute bottom-3 left-3 z-10 flex max-w-[min(18rem,calc(100%-1.5rem))] items-center gap-3 rounded-xl border border-white/20 bg-[#064b2c]/95 p-3 text-white shadow-xl backdrop-blur-sm"
+    role="group"
+    aria-label={`In call with ${colleague.fullName}`}
+  >
+    <div className="rounded-lg ring-2 ring-[#FCD116]">
+      <StaffAvatar
+        name={colleague.fullName}
+        color={colleague.avatarColor}
+        avatarUrl={colleague.avatarUrl}
+        size="lg"
+      />
+    </div>
+    <div className="min-w-0">
+      <p className="truncate text-sm font-semibold">{colleague.fullName}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-200">
+        <PhoneCall className="h-3 w-3 shrink-0 text-[#FCD116]" aria-hidden="true" />
+        Audio call connected
+      </p>
+    </div>
+  </div>
+);
 
 function getLifecycleLabel(status: CallLifecycleStatus, mode: 'peer' | 'loopback'): string {
   const suffix = mode === 'loopback' ? ' (Local WebRTC Self-Test)' : '';
@@ -188,7 +212,7 @@ export const AudioCallPanel: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07182c]/65 p-3 backdrop-blur-sm sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="audio-call-panel-title"
@@ -202,24 +226,24 @@ export const AudioCallPanel: React.FC = () => {
         className="hidden"
       />
 
-      <div className="w-full max-w-3xl bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl shadow-slate-950/30">
         {/* Header */}
-        <div className="px-5 py-4 bg-[#0C2340] text-white flex items-center justify-between gap-4">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#064b2c] via-[#08783e] to-[#078840] text-white flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h2 id="audio-call-panel-title" className="text-base font-semibold truncate">
-              Internal Internet Audio & Screen Share Desk
+              DVLA Desk Calls
             </h2>
             <p className="text-xs text-slate-300 mt-0.5">
-              WebRTC Audio-Only Calling & getDisplayMedia Screen Sharing ·{' '}
+              Authorized staff audio calls & screen sharing ·{' '}
               {activeCall.signalingStatus === 'ready'
-                ? 'Signaling connected'
-                : 'Signaling pending (Supabase Realtime not configured)'}
+                ? 'Ready to connect'
+                : 'Connection unavailable'}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setCallCenterOpen(false)}
-            className="p-2 rounded-md text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
             aria-label="Minimize communication panel"
           >
             <X className="w-5 h-5" />
@@ -227,7 +251,7 @@ export const AudioCallPanel: React.FC = () => {
         </div>
 
         {/* Official Decision & Privacy Policy Banners */}
-        <div className="px-5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
+        <div className="px-5 py-3 bg-amber-50 border-b border-amber-200 flex items-start gap-2.5 text-xs leading-relaxed text-amber-900 sm:px-6">
           <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             <strong>Verification & Privacy Policy:</strong> A phone conversation is not an official
@@ -238,7 +262,7 @@ export const AudioCallPanel: React.FC = () => {
 
         {/* Active Screen-Sharing Indicator Strip */}
         {activeCall.screenSharing && (
-          <div className="px-5 py-2.5 bg-[#0C2340] text-white flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-5 py-3 bg-[#08783e] text-white flex flex-wrap items-center justify-between gap-3 text-xs sm:px-6">
             <div className="flex items-center gap-2">
               <Radio className="w-4 h-4 shrink-0 text-[#FCD116]" aria-hidden="true" />
               <span className="font-semibold">
@@ -248,23 +272,23 @@ export const AudioCallPanel: React.FC = () => {
             <button
               type="button"
               onClick={stopScreenShare}
-              className="px-3 py-1 bg-white text-[#0C2340] font-semibold rounded hover:bg-slate-100 transition-colors whitespace-nowrap"
+              className="px-3 py-1 bg-white text-[#08783e] font-semibold rounded hover:bg-slate-100 transition-colors whitespace-nowrap"
             >
               Stop Sharing
             </button>
           </div>
         )}
 
-        <div className="p-5 overflow-y-auto space-y-6">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6">
           {/* Active / Incoming / Summary Call Stage */}
           {activeCall.status === 'idle' ? (
-            <div className="border border-slate-200 rounded-md p-5 bg-slate-50 space-y-4">
+            <div className="space-y-5 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-slate-50 p-5 shadow-sm sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    No Active Audio Call
+                  <h3 className="text-lg font-semibold text-[#064b2c]">
+                    Ready to call
                   </h3>
-                  <p className="text-xs text-slate-600 mt-1 max-w-xl">
+                  <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">
                     Select any colleague in the Staff Directory or Verification Details page to start
                     an audio-only WebRTC call. Multi-device colleague calls require a configured
                     Supabase Realtime signaling channel; you can test real WebRTC peer audio, mute,
@@ -273,11 +297,11 @@ export const AudioCallPanel: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
                 <button
                   type="button"
                   onClick={() => void startWebRTCLoopbackTest()}
-                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold bg-[#0C2340] text-white rounded-md hover:bg-[#143661] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#08783e] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#006B3F]"
                 >
                   <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Run WebRTC Hardware & Screen-Share Self-Test</span>
@@ -286,7 +310,7 @@ export const AudioCallPanel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => simulateIncomingCall()}
-                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium bg-white text-[#0C2340] border border-slate-300 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-[#08783e] transition-colors hover:bg-green-50"
                 >
                   <PhoneIncoming className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Preview Incoming Ring State (No Signaling)</span>
@@ -294,30 +318,31 @@ export const AudioCallPanel: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="border border-slate-200 rounded-md p-5 bg-slate-50 space-y-4">
+            <div className="space-y-5 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-slate-50 p-5 shadow-sm sm:p-6">
               {/* Top Call Header Row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-4">
                   {activeCall.colleague && (
-                    <StaffAvatar
-                      name={activeCall.colleague.fullName}
-                      color={activeCall.colleague.avatarColor}
-                      avatarUrl={activeCall.colleague.avatarUrl}
-                      size="lg"
-                    />
+                    <div className="rounded-2xl bg-white p-1.5 shadow-sm ring-2 ring-[#FCD116]/60">
+                      <StaffAvatar
+                        name={activeCall.colleague.fullName}
+                        color={activeCall.colleague.avatarColor}
+                        avatarUrl={activeCall.colleague.avatarUrl}
+                        size="lg"
+                      />
+                    </div>
                   )}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 text-[11px] font-semibold border rounded ${getLifecycleBadgeClass(
+                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold ${getLifecycleBadgeClass(
                           activeCall.status
                         )}`}
                       >
                         {getLifecycleLabel(activeCall.status, activeCall.mode)}
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium border rounded ${micMeta.toneClass}`}
-                      >
+                      {activeCall.status !== 'ended' && (
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${micMeta.toneClass}`}>
                         {micMeta.isMutedOrOff ? (
                           <MicOff className="w-3 h-3" aria-hidden="true" />
                         ) : (
@@ -325,20 +350,21 @@ export const AudioCallPanel: React.FC = () => {
                         )}
                         <span>{micMeta.label}</span>
                       </span>
+                      )}
                     </div>
 
-                    <h3 className="text-base font-semibold text-slate-900 mt-1.5 truncate">
+                    <h3 className="mt-2 truncate text-xl font-semibold tracking-tight text-[#064b2c]">
                       {activeCall.mode === 'loopback'
                         ? `${activeCall.colleague?.fullName ?? 'Workstation'} — Local Peer Test`
                         : activeCall.colleague?.fullName ?? 'Unknown Colleague'}
                     </h3>
-                    <p className="text-xs text-slate-600">
+                    <p className="mt-0.5 text-sm text-slate-600">
                       {activeCall.colleague?.role} · {activeCall.colleague?.department}
                       {activeCall.relatedRequestRef && (
                         <>
                           {' '}
                           · Ref:{' '}
-                          <span className="font-mono font-semibold text-[#0C2340]">
+                        <span className="font-mono font-semibold text-[#08783e]">
                             {activeCall.relatedRequestRef}
                           </span>
                         </>
@@ -348,13 +374,10 @@ export const AudioCallPanel: React.FC = () => {
                 </div>
 
                 {/* Duration & WebRTC State */}
-                <div className="text-left sm:text-right shrink-0">
-                  <span className="text-[11px] text-slate-500 block">Call Duration</span>
-                  <span className="text-lg font-mono font-semibold text-slate-900 tabular-nums">
+                <div className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left shadow-sm sm:text-right">
+                  <span className="block text-[11px] font-medium text-slate-500">Call duration</span>
+                  <span className="font-mono text-xl font-semibold tabular-nums text-[#064b2c]">
                     {formatDuration(activeCall.elapsedSeconds)}
-                  </span>
-                  <span className="text-[11px] text-slate-500 block font-mono">
-                    WebRTC: {activeCall.webrtcConnectionState}
                   </span>
                 </div>
               </div>
@@ -362,7 +385,7 @@ export const AudioCallPanel: React.FC = () => {
               {/* Error or Signaling Notice */}
               {activeCall.errorMessage && (
                 <div
-                  className="p-3 bg-red-50 border border-red-200 rounded-md flex items-start gap-2 text-xs text-[#CE1126]"
+                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-[#CE1126]"
                   role="alert"
                 >
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -371,13 +394,13 @@ export const AudioCallPanel: React.FC = () => {
               )}
 
               {activeCall.endedReason && !activeCall.errorMessage && (
-                <div className="p-3 bg-white border border-slate-200 rounded-md text-xs text-slate-700">
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
                   {activeCall.endedReason}
                 </div>
               )}
 
-              {activeCall.signalingNotice && !activeCall.errorMessage && (
-                <div className="p-3 bg-white border border-slate-200 rounded-md text-xs text-slate-600">
+              {activeCall.signalingNotice && !activeCall.errorMessage && activeCall.status !== 'ended' && (
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
                   {activeCall.signalingNotice}
                 </div>
               )}
@@ -396,11 +419,11 @@ export const AudioCallPanel: React.FC = () => {
 
               {/* Call Controls */}
               {activeCall.status === 'ringing' ? (
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 pt-4">
                   <button
                     type="button"
                     onClick={() => void acceptIncomingCall()}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#0C2340] text-white rounded-md hover:bg-[#143661] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
                   >
                     <Phone className="w-4 h-4" aria-hidden="true" />
                     <span>Accept Call</span>
@@ -408,18 +431,18 @@ export const AudioCallPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={rejectIncomingCall}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#CE1126] text-white rounded-md hover:bg-[#a80e1f] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#CE1126] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#a80e1f]"
                   >
                     <PhoneOff className="w-4 h-4" aria-hidden="true" />
                     <span>Reject</span>
                   </button>
                 </div>
               ) : isLiveOrPending ? (
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 pt-4">
                   <button
                     type="button"
                     onClick={toggleMuteCall}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-5 py-3 text-sm font-medium shadow-sm transition-colors ${
                       activeCall.muted
                         ? 'bg-amber-100 text-amber-900 border-amber-300'
                         : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
@@ -448,7 +471,7 @@ export const AudioCallPanel: React.FC = () => {
                           ? 'Share your screen, window, or browser tab'
                           : 'Screen sharing becomes available once the WebRTC call is connected'
                       }
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-5 py-3 text-sm font-medium shadow-sm transition-colors ${
                         activeCall.status === 'connected'
                           ? 'bg-white text-[#0C2340] border-slate-300 hover:bg-slate-100'
                           : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
@@ -461,7 +484,7 @@ export const AudioCallPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={stopScreenShare}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-amber-600 text-white border border-amber-700 rounded-md hover:bg-amber-700 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-amber-700 bg-amber-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-700"
                     >
                       <MonitorOff className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Stop Sharing</span>
@@ -471,14 +494,14 @@ export const AudioCallPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={endActiveCall}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#CE1126] text-white rounded-md hover:bg-[#a80e1f] transition-colors whitespace-nowrap ml-auto"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#CE1126] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#a80e1f]"
                   >
                     <PhoneOff className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>End Call</span>
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 pt-4">
                   {activeCall.mode === 'peer' &&
                     activeCall.colleague &&
                     activeCall.colleague.id !== currentUser?.id && (
@@ -490,7 +513,7 @@ export const AudioCallPanel: React.FC = () => {
                             activeCall.relatedRequestRef
                           )
                         }
-                        className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-[#0C2340] text-white rounded-md hover:bg-[#143661] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#08783e] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#006B3F]"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Retry Call</span>
@@ -500,7 +523,7 @@ export const AudioCallPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void startWebRTCLoopbackTest()}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-white text-[#0C2340] border border-slate-300 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-[#08783e] transition-colors hover:bg-green-50"
                   >
                     <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Run Local WebRTC Self-Test</span>
@@ -509,7 +532,7 @@ export const AudioCallPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={dismissCallSummary}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-white text-slate-700 border border-slate-300 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap ml-auto"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
                   >
                     <span>Dismiss</span>
                   </button>
@@ -535,7 +558,7 @@ export const AudioCallPanel: React.FC = () => {
               {activeCall.screenSharing && screenStream && (
                 <div className="space-y-2 pt-3 border-t border-slate-200">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#0C2340]">
+                    <span className="text-xs font-semibold text-[#08783e]">
                       Active Screen Share Feed (Transmitted over WebRTC · Not recorded)
                     </span>
                     <button
@@ -546,13 +569,18 @@ export const AudioCallPanel: React.FC = () => {
                       Stop Sharing
                     </button>
                   </div>
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    muted
-                    playsInline
-                    className="w-full max-h-64 bg-slate-900 rounded border border-slate-300 object-contain"
-                  />
+                  <div className="relative overflow-hidden rounded border border-slate-300 bg-slate-900">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      className="w-full max-h-64 object-contain"
+                    />
+                    {activeCall.colleague && (
+                      <ScreenShareParticipantTile colleague={activeCall.colleague} />
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -562,7 +590,7 @@ export const AudioCallPanel: React.FC = () => {
                   className={`space-y-2 pt-3 border-t border-slate-200 ${remoteScreenFullscreen ? 'h-screen w-screen border-0 bg-slate-950 p-4 flex flex-col' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`text-xs font-semibold ${remoteScreenFullscreen ? 'text-white' : 'text-[#0C2340]'}`}>
+                    <span className={`text-xs font-semibold ${remoteScreenFullscreen ? 'text-white' : 'text-[#08783e]'}`}>
                       Screen shared by {activeCall.colleague?.fullName ?? 'your colleague'}
                     </span>
                     <button
@@ -575,12 +603,19 @@ export const AudioCallPanel: React.FC = () => {
                       <span>{remoteScreenFullscreen ? 'Exit Full Screen' : 'View Full Screen'}</span>
                     </button>
                   </div>
-                  <video
-                    ref={remoteVideoRef}
-                    autoPlay
-                    playsInline
-                    className={`w-full bg-slate-900 rounded border border-slate-300 object-contain ${remoteScreenFullscreen ? 'flex-1 min-h-0 max-h-none' : 'max-h-96'}`}
-                  />
+                  <div
+                    className={`relative overflow-hidden rounded border border-slate-300 bg-slate-900 ${remoteScreenFullscreen ? 'flex-1 min-h-0' : ''}`}
+                  >
+                    <video
+                      ref={remoteVideoRef}
+                      autoPlay
+                      playsInline
+                      className={`w-full object-contain ${remoteScreenFullscreen ? 'h-full max-h-none' : 'max-h-96'}`}
+                    />
+                    {activeCall.colleague && (
+                      <ScreenShareParticipantTile colleague={activeCall.colleague} />
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -641,7 +676,7 @@ export const AudioCallPanel: React.FC = () => {
                           <td className="py-2.5 px-3">
                             <div className="font-medium text-slate-900">{callerLabel}</div>
                             {item.relatedRequestRef && (
-                              <div className="text-[11px] font-mono text-[#0C2340]">
+                              <div className="text-[11px] font-mono text-[#08783e]">
                                 Ref: {item.relatedRequestRef}
                               </div>
                             )}

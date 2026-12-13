@@ -1309,7 +1309,7 @@ export const AdministrationPage: React.FC = () => {
           aria-modal="true"
         >
           <div className="w-full max-w-md bg-white border border-slate-200 border-t-2 border-t-[#FCD116] rounded-lg shadow-xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#0C2340] text-white flex items-center justify-between">
+            <div className="px-5 py-4 bg-gradient-to-r from-[#064b2c] via-[#08783e] to-[#078840] text-white flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <UserCheck className="w-4 h-4 text-[#FCD116]" aria-hidden="true" />
                 {staffModalMode === 'add' ? 'Add Pilot Staff Account' : 'Edit Staff Details'}
@@ -1474,7 +1474,7 @@ export const AdministrationPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0C2340] rounded-md hover:bg-[#143661] disabled:opacity-60"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#08783e] rounded-md hover:bg-[#006B3F] disabled:opacity-60"
                 >
                   {submitting
                     ? 'Saving...'

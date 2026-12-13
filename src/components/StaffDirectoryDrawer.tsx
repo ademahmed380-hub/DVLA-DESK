@@ -84,7 +84,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
     >
       <div className="w-full max-w-2xl bg-white h-full flex flex-col border-l border-slate-200 shadow-xl">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-[#0C2340] text-white">
+        <div className="px-6 py-4 border-b border-green-900/30 flex items-center justify-between gap-4 bg-gradient-to-r from-[#064b2c] via-[#08783e] to-[#078840] text-white">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-[#FCD116] shrink-0" aria-hidden="true" />
@@ -120,7 +120,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search staff by name, role, department, or email..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0C2340] focus:border-[#0C2340]"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#08783e] focus:border-[#08783e]"
               />
             </div>
             <div className="sm:col-span-4">
@@ -128,7 +128,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
                 aria-label="Filter by availability"
                 value={presenceFilter}
                 onChange={(e) => setPresenceFilter(e.target.value as 'All' | StaffPresence)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0C2340]"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#08783e]"
               >
                 {PRESENCE_FILTERS.map((p) => (
                   <option key={p} value={p}>
@@ -147,8 +147,8 @@ export const StaffDirectoryDrawer: React.FC = () => {
                 onClick={() => setDepartmentFilter(dept)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
                   departmentFilter === dept
-                    ? 'bg-[#0C2340] text-white border-[#0C2340]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    ? 'bg-[#08783e] text-white border-[#08783e]'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-green-50 hover:border-green-300'
                 }`}
               >
                 {dept}
@@ -206,7 +206,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
                         }
                         className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
                           isContactOpen
-                            ? 'bg-[#0C2340] text-white border-[#0C2340]'
+                            ? 'bg-[#08783e] text-white border-[#08783e]'
                             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                         }`}
                       >
@@ -226,7 +226,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
                             ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
                             : isSuspended || member.presence === 'Offline'
                               ? 'bg-slate-50 text-slate-500 border-slate-300 hover:bg-slate-100'
-                              : 'bg-white text-[#0C2340] border-slate-300 hover:bg-[#0C2340] hover:text-white hover:border-[#0C2340]'
+                              : 'bg-white text-[#08783e] border-green-700 hover:bg-[#08783e] hover:text-white hover:border-[#08783e]'
                         }`}
                         title={
                           isSelf
@@ -277,7 +277,7 @@ export const StaffDirectoryDrawer: React.FC = () => {
                         </button>
                         <a
                           href={`mailto:${member.email}`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold bg-[#0C2340] text-white rounded hover:bg-[#143661]"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold bg-[#08783e] text-white rounded hover:bg-[#006B3F]"
                         >
                           <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Email Desk</span>
