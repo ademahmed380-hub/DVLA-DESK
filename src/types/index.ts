@@ -9,7 +9,7 @@ export type StaffRole =
 
 export type StaffDepartment =
   | 'Roadworthiness Unit'
-  | 'Vehicle Inspection'
+  | 'Administrator'
   | 'Vehicle Inspection & Registration'
   | 'Reception'
   | 'Licensing & Records'

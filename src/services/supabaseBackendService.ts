@@ -24,7 +24,7 @@ import type {
 
 const DEPARTMENT_DISPLAY_ORDER: StaffDepartment[] = [
   'Roadworthiness Unit',
-  'Vehicle Inspection',
+  'Administrator',
   'Vehicle Inspection & Registration',
   'Reception',
   'Licensing & Records',

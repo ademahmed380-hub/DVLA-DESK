@@ -8,7 +8,7 @@ import { PresenceStatusLabel } from './StatusIndicator';
 const DEPARTMENTS: Array<'All' | StaffDepartment> = [
   'All',
   'Roadworthiness Unit',
-  'Vehicle Inspection',
+  'Administrator',
   'Vehicle Inspection & Registration',
   'Reception',
   'Licensing & Records',

@@ -15,9 +15,9 @@ set code = 'REGC',
 where code = 'VREG';
 
 update public.departments
-set code = 'INSP',
-    name = 'Vehicle Inspection',
-    description = 'Vehicle inspection and technical checks'
+set code = 'ADMIN',
+    name = 'Administrator',
+    description = 'Centre administration and staff management'
 where code = 'TECH';
 
 update public.departments

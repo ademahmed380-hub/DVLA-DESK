@@ -57,7 +57,7 @@ Apply the project's database migrations:
 supabase db push
 ```
 
-Read the migration list before confirming. It should show files `0001` through `0010` from this project's `supabase/migrations` folder. Migrations `0006` through `0010` grant the app roles their required table privileges and update the centre's department list while keeping row-level security enabled. Confirm the push. Do not confirm if the CLI shows migrations that you do not recognize.
+Read the migration list before confirming. It should show files `0001` through `0011` from this project's `supabase/migrations` folder. Migrations `0006` through `0011` grant the app roles their required table privileges and update the centre's department list while keeping row-level security enabled. Confirm the push. Do not confirm if the CLI shows migrations that you do not recognize.
 
 ## Step 4: Add the first staff login
 
@@ -131,7 +131,7 @@ The sign-in page should now say **Supabase Authentication Connected** instead of
 
 - **Still says Local Storage Mode:** check spelling in `.env.local`, confirm the Project URL and publishable key are both filled in, and restart Vite.
 - **Invalid login credentials:** make sure the Auth user exists, the email is confirmed, and the password is correct.
-- **Login works but the workspace will not load:** check that all ten migrations were pushed and that the Auth user's UUID has a row in `public.staff`.
+- **Login works but the workspace will not load:** check that all eleven migrations were pushed and that the Auth user's UUID has a row in `public.staff`.
 - **Adding staff fails:** check that `admin-manage-staff` deployed successfully and that the signed-in staff row has role `administrator` and status `Active`.
 - **Password reset link reports an invalid redirect:** add the exact localhost port shown by Vite under **Authentication → URL Configuration**.
 

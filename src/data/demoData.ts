@@ -17,8 +17,8 @@ export const DEMO_DEPARTMENTS: Department[] = [
   },
   {
     id: 'dept-insp',
-    code: 'INSP',
-    name: 'Vehicle Inspection',
+    code: 'ADMIN',
+    name: 'Administrator',
     officeName: 'Dome Ultra DVLA Centre',
     createdAt: '2026-01-10T08:00:00Z',
   },

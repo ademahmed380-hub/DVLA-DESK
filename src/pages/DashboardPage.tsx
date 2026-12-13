@@ -3,10 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ClipboardList,
-  FileClock,
-  Info,
   Phone,
-  Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { filterVisibleRequests, isAdministrator } from '../services/permissions';
@@ -127,60 +124,6 @@ export const DashboardPage: React.FC = () => {
         </div>
       </section>
 
-      <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/75 px-4 py-3 text-center text-xs text-slate-600 shadow-sm">
-        <Info className="h-4 w-4 shrink-0 text-[#08783e]" aria-hidden="true" />
-        <p>
-          Use the navigation to start a request or jump to pending reviews.
-        </p>
-      </div>
-
-      <section aria-labelledby="verification-actions-heading">
-        <div className="mb-3">
-          <h2 id="verification-actions-heading" className="text-base font-semibold text-slate-900">
-            Verification Actions
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Review your centre activity or contact colleagues.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Link
-            to="/history"
-            className="group flex min-h-40 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-green-200 hover:shadow-md"
-          >
-            <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-[#08783e]">
-              <FileClock className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-sm font-semibold text-slate-900">Verification History</span>
-            <span className="mt-1 flex-1 text-xs leading-relaxed text-slate-500">
-              Find completed verifications and review their decision history.
-            </span>
-            <span className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#138b3d] px-3 py-2 text-xs font-semibold text-white transition group-hover:bg-[#08783e]">
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              Open History
-            </span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setDirectoryOpen(true)}
-            className="group flex min-h-40 flex-col rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-green-200 hover:shadow-md"
-          >
-            <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-[#08783e]">
-              <Users className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-sm font-semibold text-slate-900">Office Colleagues</span>
-            <span className="mt-1 flex-1 text-xs leading-relaxed text-slate-500">
-              Check staff availability and contact your centre colleagues.
-            </span>
-            <span className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#138b3d] px-3 py-2 text-xs font-semibold text-white transition group-hover:bg-[#08783e]">
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              Open Directory
-            </span>
-          </button>
-        </div>
-      </section>
-
       <section aria-label="Verification Summary Metrics">
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
@@ -206,6 +149,56 @@ export const DashboardPage: React.FC = () => {
             </p>
             <p className="text-[11px] text-slate-600">Dome Ultra pilot roster</p>
           </div>
+        </div>
+      </section>
+
+      {/* Office Colleagues */}
+      <section className="bg-white border border-slate-200 rounded-md overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Office Colleagues</h2>
+            <p className="text-xs text-slate-500">Dome Ultra Desk · 12-Staff Roster</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDirectoryOpen(true)}
+            className="text-xs font-semibold text-[#0C2340] hover:underline whitespace-nowrap"
+          >
+            View All ({staff.length})
+          </button>
+        </div>
+        <div className="divide-y divide-slate-200">
+          {featuredStaff.map((member) => (
+            <div key={member.id} className="px-5 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <StaffAvatar name={member.fullName} color={member.avatarColor} size="sm" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 truncate">{member.fullName}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{member.department}</p>
+                  <div className="mt-0.5">
+                    <PresenceStatusLabel presence={member.presence} />
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void startOutgoingCall(member)}
+                className={`p-2 rounded-md border transition-colors shrink-0 ${
+                  member.presence === 'Offline'
+                    ? 'border-slate-200 text-slate-400 hover:bg-slate-100'
+                    : 'border-slate-300 text-[#0C2340] hover:bg-[#0C2340] hover:text-white'
+                }`}
+                aria-label={`Audio call ${member.fullName}`}
+                title={
+                  member.presence === 'Offline'
+                    ? `${member.fullName} is Offline (click to verify unavailable status)`
+                    : `Start WebRTC audio call with ${member.fullName}`
+                }
+              >
+                <Phone className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -337,69 +330,8 @@ export const DashboardPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Right Rail: Staff Directory Preview & Recent Verification Activity */}
+      {/* Right Rail: Recent Verification Activity */}
         <div className="xl:col-span-4 space-y-6">
-          {/* Quick Staff Directory */}
-          <section className="bg-white border border-slate-200 rounded-md overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">Office Colleagues</h2>
-                <p className="text-xs text-slate-500">Dome Ultra Desk · 12-Staff Roster</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDirectoryOpen(true)}
-                className="text-xs font-semibold text-[#0C2340] hover:underline whitespace-nowrap"
-              >
-                View All ({staff.length})
-              </button>
-            </div>
-            <div className="divide-y divide-slate-200">
-              {featuredStaff.map((member) => (
-                <div
-                  key={member.id}
-                  className="px-5 py-3 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <StaffAvatar
-                      name={member.fullName}
-                      color={member.avatarColor}
-                      size="sm"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900 truncate">
-                        {member.fullName}
-                      </p>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        {member.department}
-                      </p>
-                      <div className="mt-0.5">
-                        <PresenceStatusLabel presence={member.presence} />
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void startOutgoingCall(member)}
-                    className={`p-2 rounded-md border transition-colors shrink-0 ${
-                      member.presence === 'Offline'
-                        ? 'border-slate-200 text-slate-400 hover:bg-slate-100'
-                        : 'border-slate-300 text-[#0C2340] hover:bg-[#0C2340] hover:text-white'
-                    }`}
-                    aria-label={`Audio call ${member.fullName}`}
-                    title={
-                      member.presence === 'Offline'
-                        ? `${member.fullName} is Offline (click to verify unavailable status)`
-                        : `Start WebRTC audio call with ${member.fullName}`
-                    }
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {/* Recent Verification Activity */}
           <section className="bg-white border border-slate-200 rounded-md overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200">

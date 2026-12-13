@@ -18,7 +18,7 @@ create table if not exists public.departments (
 insert into public.departments (code, name, description, office_name)
 values
   ('ROAD', 'Roadworthiness Unit', 'Roadworthiness inspection and certification', 'Dome Ultra DVLA Centre'),
-  ('INSP', 'Vehicle Inspection', 'Vehicle inspection and technical checks', 'Dome Ultra DVLA Centre'),
+  ('ADMIN', 'Administrator', 'Centre administration and staff management', 'Dome Ultra DVLA Centre'),
   ('VIREG', 'Vehicle Inspection & Registration', 'Vehicle inspection and registration services', 'Dome Ultra DVLA Centre'),
   ('RECP', 'Reception', 'Registration reception and customer service', 'Dome Ultra DVLA Centre'),
   ('LICR', 'Licensing & Records', 'Licensing services and records management', 'Dome Ultra DVLA Centre'),

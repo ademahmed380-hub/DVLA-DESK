@@ -1308,9 +1308,10 @@ export const AdministrationPage: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
+          <div className="w-full max-w-md bg-white border border-slate-200 border-t-2 border-t-[#FCD116] rounded-lg shadow-xl overflow-hidden">
             <div className="px-5 py-4 bg-[#0C2340] text-white flex items-center justify-between">
-              <h3 className="text-sm font-semibold">
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <UserCheck className="w-4 h-4 text-[#FCD116]" aria-hidden="true" />
                 {staffModalMode === 'add' ? 'Add Pilot Staff Account' : 'Edit Staff Details'}
               </h3>
               <button

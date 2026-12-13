@@ -40,6 +40,7 @@ export const Layout: React.FC = () => {
     latestToastNotification,
     dismissToastNotification,
     markNotificationRead,
+    isDirectoryOpen,
     setDirectoryOpen,
     setCallCenterOpen,
     activeCall,
@@ -75,6 +76,11 @@ export const Layout: React.FC = () => {
         ? 'bg-[#08783e] text-white'
         : 'text-slate-700 hover:bg-green-50 hover:text-[#08783e]'
     }`;
+  const directoryNavClass = `flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
+    isDirectoryOpen
+      ? 'bg-[#08783e] text-white'
+      : 'text-slate-700 hover:bg-green-50 hover:text-[#08783e]'
+  }`;
 
   return (
     <div className="min-h-screen flex bg-[#edf1ee] text-slate-900">
@@ -124,6 +130,15 @@ export const Layout: React.FC = () => {
             <FileClock className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Verification History</span>
           </NavLink>
+
+          <button
+            type="button"
+            onClick={() => setDirectoryOpen(true)}
+            className={directoryNavClass}
+          >
+            <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Office Colleagues</span>
+          </button>
 
           {isAdmin && (
             <>
@@ -235,7 +250,7 @@ export const Layout: React.FC = () => {
               <NavLink
                 to="/"
                 end
-                className={navLinkClass}
+                className={directoryNavClass}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -269,6 +284,17 @@ export const Layout: React.FC = () => {
                 <FileClock className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Verification History</span>
               </NavLink>
+              <button
+                type="button"
+                onClick={() => {
+                  setDirectoryOpen(true);
+                  setMobileMenuOpen(false);
+                }}
+                className={directoryNavClass}
+              >
+                <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Office Colleagues</span>
+              </button>
               {isAdmin && (
                 <NavLink
                   to="/admin"
