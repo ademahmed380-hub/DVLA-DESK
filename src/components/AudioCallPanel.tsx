@@ -238,9 +238,9 @@ export const AudioCallPanel: React.FC = () => {
 
         {/* Active Screen-Sharing Indicator Strip */}
         {activeCall.screenSharing && (
-          <div className="px-5 py-2.5 bg-[#006B3F] text-white flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-5 py-2.5 bg-[#0C2340] text-white flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Radio className="w-4 h-4 shrink-0 text-[#FCD116]" aria-hidden="true" />
               <span className="font-semibold">
                 Screen Sharing Active — Your selected screen, window, or tab is visible in this session.
               </span>
@@ -248,7 +248,7 @@ export const AudioCallPanel: React.FC = () => {
             <button
               type="button"
               onClick={stopScreenShare}
-              className="px-3 py-1 bg-white text-[#006B3F] font-semibold rounded hover:bg-slate-100 transition-colors whitespace-nowrap"
+              className="px-3 py-1 bg-white text-[#0C2340] font-semibold rounded hover:bg-slate-100 transition-colors whitespace-nowrap"
             >
               Stop Sharing
             </button>
@@ -400,7 +400,7 @@ export const AudioCallPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void acceptIncomingCall()}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#006B3F] text-white rounded-md hover:bg-[#005532] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#0C2340] text-white rounded-md hover:bg-[#143661] transition-colors whitespace-nowrap"
                   >
                     <Phone className="w-4 h-4" aria-hidden="true" />
                     <span>Accept Call</span>
@@ -535,7 +535,7 @@ export const AudioCallPanel: React.FC = () => {
               {activeCall.screenSharing && screenStream && (
                 <div className="space-y-2 pt-3 border-t border-slate-200">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#006B3F]">
+                    <span className="text-xs font-semibold text-[#0C2340]">
                       Active Screen Share Feed (Transmitted over WebRTC · Not recorded)
                     </span>
                     <button
@@ -562,7 +562,7 @@ export const AudioCallPanel: React.FC = () => {
                   className={`space-y-2 pt-3 border-t border-slate-200 ${remoteScreenFullscreen ? 'h-screen w-screen border-0 bg-slate-950 p-4 flex flex-col' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`text-xs font-semibold ${remoteScreenFullscreen ? 'text-white' : 'text-[#006B3F]'}`}>
+                    <span className={`text-xs font-semibold ${remoteScreenFullscreen ? 'text-white' : 'text-[#0C2340]'}`}>
                       Screen shared by {activeCall.colleague?.fullName ?? 'your colleague'}
                     </span>
                     <button
